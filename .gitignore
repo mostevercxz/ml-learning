@@ -1,0 +1,22 @@
+# Quarto build output
+/_site/
+/.quarto/
+*.html
+
+# Notebook artifacts
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Per-folder duplicated outputs (not for the site)
+sklearn-learning/output/
+xgboost-learning/output/
+lightgbm-learning/output/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Templates / scratch
+_template.ipynb

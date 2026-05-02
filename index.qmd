@@ -1,0 +1,55 @@
+---
+title: "ML Learning Notebooks"
+subtitle: "scikit-learn · XGBoost · LightGBM 学习笔记"
+listing:
+  - id: sklearn
+    contents: "sklearn-learning/*.ipynb"
+    type: table
+    fields: [title, date]
+    sort: "filename asc"
+    table-striped: true
+    table-hover: true
+  - id: xgboost
+    contents: "xgboost-learning/*.ipynb"
+    type: table
+    fields: [title, date]
+    sort: "filename asc"
+    table-striped: true
+    table-hover: true
+  - id: lightgbm
+    contents: "lightgbm-learning/*.ipynb"
+    type: table
+    fields: [title, date]
+    sort: "filename asc"
+    table-striped: true
+    table-hover: true
+page-layout: full
+toc: false
+---
+
+## 关于
+
+按主题组织的机器学习学习笔记，每篇 notebook 自包含：原理 + 可运行代码 + 输出结果。
+
+手机端可通过左上角菜单或顶部搜索快速跳转。
+
+## scikit-learn
+
+基础工具集：预处理、线性模型、树模型、聚类降维、模型选择与评估。
+
+::: {#sklearn}
+:::
+
+## XGBoost
+
+梯度提升树：从集成原理到原生 API、调参、特征重要性。
+
+::: {#xgboost}
+:::
+
+## LightGBM
+
+LightGBM 与 XGBoost 的对比、API、类别特征处理、调参与基准测试。
+
+::: {#lightgbm}
+:::

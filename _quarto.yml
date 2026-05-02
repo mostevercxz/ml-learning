@@ -1,0 +1,127 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "index.qmd"
+    - "sklearn-learning/*.ipynb"
+    - "xgboost-learning/*.ipynb"
+    - "lightgbm-learning/*.ipynb"
+    - "!**/output/**"
+    - "!_template.ipynb"
+
+website:
+  title: "ML Learning Notebooks"
+  description: "sklearn / XGBoost / LightGBM 学习笔记"
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    background: primary
+    left:
+      - href: index.qmd
+        text: 首页
+      - text: sklearn
+        menu:
+          - sklearn-learning/01-simple-imputer.ipynb
+          - sklearn-learning/02-standard-scaler.ipynb
+          - sklearn-learning/03-minmax-scaler.ipynb
+          - sklearn-learning/04-onehot-encoder.ipynb
+          - sklearn-learning/05-label-encoder.ipynb
+          - sklearn-learning/06-linear-regression.ipynb
+          - sklearn-learning/07-logistic-regression.ipynb
+          - sklearn-learning/08-ridge-lasso.ipynb
+          - sklearn-learning/09-decision-tree.ipynb
+          - sklearn-learning/10-knn.ipynb
+          - sklearn-learning/11-naive-bayes.ipynb
+          - sklearn-learning/12-kmeans.ipynb
+          - sklearn-learning/13-pca.ipynb
+          - sklearn-learning/14-train-test-split.ipynb
+          - sklearn-learning/15-cross-validation.ipynb
+          - sklearn-learning/16-grid-search.ipynb
+          - sklearn-learning/17-metrics.ipynb
+          - sklearn-learning/18-pipeline.ipynb
+          - sklearn-learning/19-capstone-titanic.ipynb
+      - text: XGBoost
+        menu:
+          - xgboost-learning/01-ensemble-bagging-vs-boosting.ipynb
+          - xgboost-learning/02-xgboost-core-principles.ipynb
+          - xgboost-learning/03-xgboost-sklearn-api.ipynb
+          - xgboost-learning/04-xgboost-native-dmatrix.ipynb
+          - xgboost-learning/05-xgboost-hyperparameter-tuning.ipynb
+          - xgboost-learning/06-xgboost-feature-importance.ipynb
+          - xgboost-learning/07-capstone-imbalanced-binary.ipynb
+      - text: LightGBM
+        menu:
+          - lightgbm-learning/01-lightgbm-vs-xgboost-principles.ipynb
+          - lightgbm-learning/02-lightgbm-api-and-params.ipynb
+          - lightgbm-learning/03-lightgbm-categorical-features.ipynb
+          - lightgbm-learning/04-lightgbm-hyperparameter-tuning.ipynb
+          - lightgbm-learning/05-lightgbm-advanced-features.ipynb
+          - lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.ipynb
+  sidebar:
+    style: floating
+    collapse-level: 2
+    contents:
+      - href: index.qmd
+        text: 首页
+      - section: "scikit-learn"
+        contents:
+          - sklearn-learning/01-simple-imputer.ipynb
+          - sklearn-learning/02-standard-scaler.ipynb
+          - sklearn-learning/03-minmax-scaler.ipynb
+          - sklearn-learning/04-onehot-encoder.ipynb
+          - sklearn-learning/05-label-encoder.ipynb
+          - sklearn-learning/06-linear-regression.ipynb
+          - sklearn-learning/07-logistic-regression.ipynb
+          - sklearn-learning/08-ridge-lasso.ipynb
+          - sklearn-learning/09-decision-tree.ipynb
+          - sklearn-learning/10-knn.ipynb
+          - sklearn-learning/11-naive-bayes.ipynb
+          - sklearn-learning/12-kmeans.ipynb
+          - sklearn-learning/13-pca.ipynb
+          - sklearn-learning/14-train-test-split.ipynb
+          - sklearn-learning/15-cross-validation.ipynb
+          - sklearn-learning/16-grid-search.ipynb
+          - sklearn-learning/17-metrics.ipynb
+          - sklearn-learning/18-pipeline.ipynb
+          - sklearn-learning/19-capstone-titanic.ipynb
+      - section: "XGBoost"
+        contents:
+          - xgboost-learning/01-ensemble-bagging-vs-boosting.ipynb
+          - xgboost-learning/02-xgboost-core-principles.ipynb
+          - xgboost-learning/03-xgboost-sklearn-api.ipynb
+          - xgboost-learning/04-xgboost-native-dmatrix.ipynb
+          - xgboost-learning/05-xgboost-hyperparameter-tuning.ipynb
+          - xgboost-learning/06-xgboost-feature-importance.ipynb
+          - xgboost-learning/07-capstone-imbalanced-binary.ipynb
+      - section: "LightGBM"
+        contents:
+          - lightgbm-learning/01-lightgbm-vs-xgboost-principles.ipynb
+          - lightgbm-learning/02-lightgbm-api-and-params.ipynb
+          - lightgbm-learning/03-lightgbm-categorical-features.ipynb
+          - lightgbm-learning/04-lightgbm-hyperparameter-tuning.ipynb
+          - lightgbm-learning/05-lightgbm-advanced-features.ipynb
+          - lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.ipynb
+  page-footer:
+    center: "Built with [Quarto](https://quarto.org)"
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    code-fold: false
+    code-tools: true
+    code-copy: true
+    code-overflow: wrap
+    fig-responsive: true
+    smooth-scroll: true
+    anchor-sections: true
+    mainfont: "system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif"
+
+execute:
+  enabled: false
+  freeze: true
