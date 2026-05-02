@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目 – ML Learning Notebooks</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-d0ae9245876894da5ac7e18953ecc5cc.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ed7ce191019562c1139d886a8a5402a6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-7fe36c1697ce4864ddd5f485b1b184b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-ed7ce191019562c1139d886a8a5402a6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ML Learning Notebooks</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">首页</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-sklearn" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">sklearn</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-sklearn">    
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/01-simple-imputer.html">
+ <span class="dropdown-text">SimpleImputer — 缺失值填充</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/02-standard-scaler.html">
+ <span class="dropdown-text">StandardScaler — 标准化</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/03-minmax-scaler.html">
+ <span class="dropdown-text">MinMaxScaler — 归一化</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/04-onehot-encoder.html">
+ <span class="dropdown-text">OneHotEncoder — 独热编码</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/05-label-encoder.html">
+ <span class="dropdown-text">LabelEncoder — 标签编码</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/06-linear-regression.html">
+ <span class="dropdown-text">06 — 线性回归 (Linear Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/07-logistic-regression.html">
+ <span class="dropdown-text">07 — 逻辑回归 (Logistic Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/08-ridge-lasso.html">
+ <span class="dropdown-text">08 — 岭回归与 Lasso (Ridge &amp; Lasso Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/09-decision-tree.html">
+ <span class="dropdown-text">09 — 决策树 (Decision Tree)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/10-knn.html">
+ <span class="dropdown-text">10 — K近邻 (K-Nearest Neighbors)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/11-naive-bayes.html">
+ <span class="dropdown-text">11 - 朴素贝叶斯 (Naive Bayes)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/12-kmeans.html">
+ <span class="dropdown-text">12 - K-Means 聚类 (K-Means Clustering)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/13-pca.html">
+ <span class="dropdown-text">13. PCA 降维 (Principal Component Analysis)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/14-train-test-split.html">
+ <span class="dropdown-text">14 - 训练/测试集划分 (Train/Test Split)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/15-cross-validation.html">
+ <span class="dropdown-text">15 - 交叉验证 (Cross-Validation)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/16-grid-search.html">
+ <span class="dropdown-text">16 - 网格搜索调参 (GridSearchCV)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/17-metrics.html">
+ <span class="dropdown-text">17 - 评估指标 (Accuracy / Precision / Recall / F1 / ROC-AUC)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/18-pipeline.html">
+ <span class="dropdown-text">18 - Pipeline 流水线（含 Data Leakage 讲解）</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/19-capstone-titanic.html">
+ <span class="dropdown-text">19 — Capstone: Titanic 生存预测 端到端项目</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-xgboost" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">XGBoost</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-xgboost">    
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/01-ensemble-bagging-vs-boosting.html">
+ <span class="dropdown-text">01 — 集成学习：Bagging vs Boosting (Ensemble Learning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/02-xgboost-core-principles.html">
+ <span class="dropdown-text">02 — XGBoost 核心原理 (Core Principles)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/03-xgboost-sklearn-api.html">
+ <span class="dropdown-text">03 — XGBoost sklearn 兼容 API (sklearn-compatible API)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/04-xgboost-native-dmatrix.html">
+ <span class="dropdown-text">04 — XGBoost 原生 API 与 DMatrix (Native API &amp; DMatrix)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/05-xgboost-hyperparameter-tuning.html">
+ <span class="dropdown-text">05 — XGBoost 超参数调优 (Hyperparameter Tuning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/06-xgboost-feature-importance.html">
+ <span class="dropdown-text">06 — XGBoost 特征重要性 (Feature Importance)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/07-capstone-imbalanced-binary.html">
+ <span class="dropdown-text">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lightgbm" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">LightGBM</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lightgbm">    
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/01-lightgbm-vs-xgboost-principles.html">
+ <span class="dropdown-text">01 — LightGBM vs XGBoost 核心原理 (Core Principles)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/02-lightgbm-api-and-params.html">
+ <span class="dropdown-text">02 — LightGBM sklearn API 与超参数 (API and Hyperparameters)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/03-lightgbm-categorical-features.html">
+ <span class="dropdown-text">03 — LightGBM 原生类别特征支持 (Categorical Features)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/04-lightgbm-hyperparameter-tuning.html">
+ <span class="dropdown-text">04 — LightGBM 超参数调优 (Hyperparameter Tuning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/05-lightgbm-advanced-features.html">
+ <span class="dropdown-text">05 — LightGBM 进阶特性 (Advanced Features)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.html">
+ <span class="dropdown-text">06 — LightGBM vs XGBoost 综合对比 (Benchmark)</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../xgboost-learning/01-ensemble-bagging-vs-boosting.html">XGBoost</a></li><li class="breadcrumb-item"><a href="../xgboost-learning/07-capstone-imbalanced-binary.html">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">首页</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">scikit-learn</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/01-simple-imputer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SimpleImputer — 缺失值填充</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/02-standard-scaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">StandardScaler — 标准化</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/03-minmax-scaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MinMaxScaler — 归一化</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/04-onehot-encoder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">OneHotEncoder — 独热编码</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/05-label-encoder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">LabelEncoder — 标签编码</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/06-linear-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — 线性回归 (Linear Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/07-logistic-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">07 — 逻辑回归 (Logistic Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/08-ridge-lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">08 — 岭回归与 Lasso (Ridge &amp; Lasso Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/09-decision-tree.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">09 — 决策树 (Decision Tree)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/10-knn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 — K近邻 (K-Nearest Neighbors)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/11-naive-bayes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11 - 朴素贝叶斯 (Naive Bayes)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/12-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12 - K-Means 聚类 (K-Means Clustering)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/13-pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. PCA 降维 (Principal Component Analysis)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/14-train-test-split.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14 - 训练/测试集划分 (Train/Test Split)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/15-cross-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15 - 交叉验证 (Cross-Validation)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/16-grid-search.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16 - 网格搜索调参 (GridSearchCV)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/17-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17 - 评估指标 (Accuracy / Precision / Recall / F1 / ROC-AUC)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/18-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18 - Pipeline 流水线（含 Data Leakage 讲解）</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/19-capstone-titanic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19 — Capstone: Titanic 生存预测 端到端项目</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">XGBoost</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/01-ensemble-bagging-vs-boosting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">01 — 集成学习：Bagging vs Boosting (Ensemble Learning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/02-xgboost-core-principles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">02 — XGBoost 核心原理 (Core Principles)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/03-xgboost-sklearn-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">03 — XGBoost sklearn 兼容 API (sklearn-compatible API)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/04-xgboost-native-dmatrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">04 — XGBoost 原生 API 与 DMatrix (Native API &amp; DMatrix)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/05-xgboost-hyperparameter-tuning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">05 — XGBoost 超参数调优 (Hyperparameter Tuning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/06-xgboost-feature-importance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — XGBoost 特征重要性 (Feature Importance)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/07-capstone-imbalanced-binary.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">LightGBM</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/01-lightgbm-vs-xgboost-principles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">01 — LightGBM vs XGBoost 核心原理 (Core Principles)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/02-lightgbm-api-and-params.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">02 — LightGBM sklearn API 与超参数 (API and Hyperparameters)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/03-lightgbm-categorical-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">03 — LightGBM 原生类别特征支持 (Categorical Features)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/04-lightgbm-hyperparameter-tuning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">04 — LightGBM 超参数调优 (Hyperparameter Tuning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/05-lightgbm-advanced-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">05 — LightGBM 进阶特性 (Advanced Features)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — LightGBM vs XGBoost 综合对比 (Benchmark)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#关于数据集" id="toc-关于数据集" class="nav-link active" data-scroll-target="#关于数据集">关于数据集</a></li>
+  <li><a href="#验证标准" id="toc-验证标准" class="nav-link" data-scroll-target="#验证标准">验证标准</a></li>
+  <li><a href="#加载数据" id="toc-加载数据" class="nav-link" data-scroll-target="#加载数据">1. 加载数据</a></li>
+  <li><a href="#baseline-xgboost-模型-含-early_stopping_rounds" id="toc-baseline-xgboost-模型-含-early_stopping_rounds" class="nav-link" data-scroll-target="#baseline-xgboost-模型-含-early_stopping_rounds">2. Baseline XGBoost 模型 (含 early_stopping_rounds)</a></li>
+  <li><a href="#optuna-自动调参-50-trials" id="toc-optuna-自动调参-50-trials" class="nav-link" data-scroll-target="#optuna-自动调参-50-trials">3. Optuna 自动调参 (50 Trials)</a></li>
+  <li><a href="#使用最佳参数训练最终模型-完整-40-特征" id="toc-使用最佳参数训练最终模型-完整-40-特征" class="nav-link" data-scroll-target="#使用最佳参数训练最终模型-完整-40-特征">4. 使用最佳参数训练最终模型 (完整 40 特征)</a></li>
+  <li><a href="#特征重要性排序" id="toc-特征重要性排序" class="nav-link" data-scroll-target="#特征重要性排序">5. 特征重要性排序</a></li>
+  <li><a href="#删除底部-20-特征-重新训练-对比效果" id="toc-删除底部-20-特征-重新训练-对比效果" class="nav-link" data-scroll-target="#删除底部-20-特征-重新训练-对比效果">6. 删除底部 20% 特征 → 重新训练 → 对比效果</a></li>
+  <li><a href="#验证标准自查" id="toc-验证标准自查" class="nav-link" data-scroll-target="#验证标准自查">7. 验证标准自查</a></li>
+  <li><a href="#小结" id="toc-小结" class="nav-link" data-scroll-target="#小结">8. 小结</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../xgboost-learning/01-ensemble-bagging-vs-boosting.html">XGBoost</a></li><li class="breadcrumb-item"><a href="../xgboost-learning/07-capstone-imbalanced-binary.html">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>在一个高度不平衡的二分类数据集上，完成从数据准备 → Optuna 调参 → Early Stopping → 特征重要性分析 → 特征筛选的完整 XGBoost 工作流。</p>
+<section id="关于数据集" class="level3">
+<h3 class="anchored" data-anchor-id="关于数据集">关于数据集</h3>
+<p><strong>Kaggle Porto Seguro’s Safe Driver Prediction</strong> 是经典的高度不平衡二分类赛题 (正样本约 3.6%, 约 60 万行, 57 个匿名特征)。由于原始数据需要 Kaggle API 下载 (~100 MB)，本 notebook 使用 <code>sklearn.make_classification</code> 生成一个 <strong>结构相似</strong> 的合成数据集 (正样本 ~4%，多维匿名特征)，以便本地一键复现。换成真实 Porto Seguro CSV 时，只需替换 <code>load_data()</code> 函数即可。</p>
+</section>
+<section id="验证标准" class="level3">
+<h3 class="anchored" data-anchor-id="验证标准">验证标准</h3>
+<ol type="1">
+<li><strong>模型只使用 XGBoost</strong></li>
+<li><strong>Optuna 自动跑 50 个 Trial</strong> 寻找最佳参数</li>
+<li><strong>early_stopping_rounds</strong> 机制防止过拟合</li>
+<li><strong>特征重要性排序 + 删除底部 20% 特征</strong> 重新训练对比效果</li>
+</ol>
+<div id="cell-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> osimport warningsimport numpy <span class="im">as</span> npimport pandas <span class="im">as</span> pdimport matplotlib.pyplot <span class="im">as</span> pltimport seaborn <span class="im">as</span> snsfrom matplotlib <span class="im">import</span> font_manager, rcParams<span class="co"># 抑制 XGBoost 在 GPU 模式下 predict 时的 CPU/GPU mismatch 警告 (不影响结果)warnings.filterwarnings('ignore', category=UserWarning, module='xgboost')# Load Chinese fonts explicitly for WSL / Linux environments.font_paths = [    '/mnt/c/Windows/Fonts/msyh.ttc',    '/mnt/c/Windows/Fonts/msyhbd.ttc',    '/mnt/c/Windows/Fonts/simhei.ttf',    '/mnt/c/Windows/Fonts/simsun.ttc',]for font_path in font_paths:    if os.path.exists(font_path):        try:            font_manager.fontManager.addfont(font_path)        except Exception:            passrcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans']rcParams['axes.unicode_minus'] = Falsenp.random.seed(42)# ============================================================#  CPU / GPU 开关# ============================================================# 将 USE_GPU 设为 True 使用 GPU (需要 CUDA 版本 XGBoost + NVIDIA GPU)# 设为 False 使用 CPU (所有机器都能跑，只是慢一些)USE_GPU = True# 自动探测: 如果 USE_GPU=True 但 GPU 不可用，自动回退到 CPUdef _detect_device(want_gpu: bool) -&gt; str:    if not want_gpu:        return 'cpu'    try:        import xgboost as _xgb        info = _xgb.build_info()        if info.get('USE_CUDA'):            # 再做一次真实 fit 测试，避免 build 有 CUDA 但 runtime 无 GPU            import numpy as _np            _m = _xgb.XGBClassifier(device='cuda', n_estimators=1, verbosity=0)            _m.fit(_np.array([[0.0], [1.0]]), _np.array([0, 1]))            return 'cuda'    except Exception as e:        print(f"⚠️  GPU 不可用 ({e.__class__.__name__}: {e}), 回退到 CPU")    return 'cpu'XGB_DEVICE = _detect_device(USE_GPU)print(f"XGBoost device = '{XGB_DEVICE}'  (USE_GPU={USE_GPU})")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="加载数据" class="level2">
+<h2 class="anchored" data-anchor-id="加载数据">1. 加载数据</h2>
+<p>合成一个 Porto Seguro 风格的数据集: ~20000 行, 40 个特征 (其中 5 个是无信息噪声特征), 正样本 ~4%。</p>
+<div id="cell-4" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> make_classificationfrom sklearn.model_selection <span class="im">import</span> train_test_splitdef load_data(n_samples<span class="op">=</span><span class="dv">10000</span>, n_features<span class="op">=</span><span class="dv">40</span>, n_informative<span class="op">=</span><span class="dv">20</span>,              n_redundant<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">42</span>):    <span class="st">"""生成 Porto Seguro 风格的不平衡二分类数据集。    换成真实 CSV: `return pd.read_csv('porto_seguro.csv'), ...`    """</span>    X, y <span class="op">=</span> make_classification(        n_samples<span class="op">=</span>n_samples,        n_features<span class="op">=</span>n_features,        n_informative<span class="op">=</span>n_informative,        n_redundant<span class="op">=</span>n_redundant,        n_repeated<span class="op">=</span><span class="dv">0</span>,        n_classes<span class="op">=</span><span class="dv">2</span>,        weights<span class="op">=</span>[<span class="fl">0.96</span>, <span class="fl">0.04</span>],  <span class="co"># ~4% 正样本, 模拟 Porto Seguro 的不平衡        flip_y=0.02,        class_sep=0.8,        random_state=random_state,    )    feature_names = [f'feat_{i:02d}' for i in range(n_features)]    df = pd.DataFrame(X, columns=feature_names)    df['target'] = y    return df, feature_namesdf, feature_names = load_data()print(f"数据集形状: {df.shape}")print(f"\n目标变量分布:")print(df['target'].value_counts())print(f"正样本比例: {df['target'].mean():.4f}")df.head()</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-5" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- 划分训练集 / 验证集 / 测试集 ---</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># train (60%): 用于训练</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># valid (20%): 用于 early stopping 和 Optuna 评估</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># test  (20%): 最后的 holdout，只在最终评估时使用</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> df[feature_names].values</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> df[<span class="st">'target'</span>].values</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>X_trainval, X_test, y_trainval, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, random_state<span class="op">=</span><span class="dv">42</span>, stratify<span class="op">=</span>y</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>X_train, X_valid, y_train, y_valid <span class="op">=</span> train_test_split(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    X_trainval, y_trainval, test_size<span class="op">=</span><span class="fl">0.25</span>, random_state<span class="op">=</span><span class="dv">42</span>, stratify<span class="op">=</span>y_trainval</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"训练集: </span><span class="sc">{</span>X_train<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, 正样本比例: </span><span class="sc">{</span>y_train<span class="sc">.</span>mean()<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"验证集: </span><span class="sc">{</span>X_valid<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, 正样本比例: </span><span class="sc">{</span>y_valid<span class="sc">.</span>mean()<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"测试集: </span><span class="sc">{</span>X_test<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, 正样本比例: </span><span class="sc">{</span>y_test<span class="sc">.</span>mean()<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 不平衡处理: scale_pos_weight = #负样本 / #正样本</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>scale_pos_weight <span class="op">=</span> (y_train <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>() <span class="op">/</span> (y_train <span class="op">==</span> <span class="dv">1</span>).<span class="bu">sum</span>()</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">scale_pos_weight = </span><span class="sc">{</span>scale_pos_weight<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="baseline-xgboost-模型-含-early_stopping_rounds" class="level2">
+<h2 class="anchored" data-anchor-id="baseline-xgboost-模型-含-early_stopping_rounds">2. Baseline XGBoost 模型 (含 early_stopping_rounds)</h2>
+<p>先用默认参数跑一个基线模型，观察 early stopping 的效果。</p>
+<div id="cell-7" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> xgboost <span class="im">as</span> xgbimport timefrom sklearn.metrics <span class="im">import</span> roc_auc_score, classification_report<span class="co"># --- Baseline 模型: 设 n_estimators 很大, 靠 early stopping 自动选最优轮数 ---# 注意: XGBoost 3.x 中 early_stopping_rounds 在构造函数里指定# device=XGB_DEVICE 由顶部的 USE_GPU 开关控制 ('cuda' 或 'cpu')baseline = xgb.XGBClassifier(    n_estimators=2000,             # 故意设很大    learning_rate=0.05,    max_depth=6,    scale_pos_weight=scale_pos_weight,    eval_metric='auc',    early_stopping_rounds=50,      # 连续 50 轮 AUC 无提升则停止    tree_method='hist',    device=XGB_DEVICE,             # 'cuda' 或 'cpu'    random_state=42,)t0 = time.time()baseline.fit(    X_train, y_train,    eval_set=[(X_valid, y_valid)],    verbose=False)baseline_fit_seconds = time.time() - t0print(f"=== Baseline 结果 ({XGB_DEVICE.upper()}) ===")print(f"训练耗时:                {baseline_fit_seconds:.2f} 秒")print(f"early_stopping 触发轮数: {baseline.best_iteration} (最大允许 2000)")print(f"最佳验证集 AUC:          {baseline.best_score:.4f}")# 测试集评估y_proba_base = baseline.predict_proba(X_test)[:, 1]baseline_test_auc = roc_auc_score(y_test, y_proba_base)print(f"测试集 AUC:              {baseline_test_auc:.4f}")print(f"\n✅ Early stopping 机制生效: 模型只训练了 {baseline.best_iteration} 轮就自动停止，避免了过拟合。")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="optuna-自动调参-50-trials" class="level2">
+<h2 class="anchored" data-anchor-id="optuna-自动调参-50-trials">3. Optuna 自动调参 (50 Trials)</h2>
+<p>定义参数搜索空间，让 Optuna 在验证集 AUC 上自动搜索最佳超参数组合。每个 Trial 内部仍使用 <code>early_stopping_rounds</code> 控制树的数量。</p>
+<div id="cell-9" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> optunaoptuna.logging.set_verbosity(optuna.logging.WARNING)  <span class="co"># 静默 Optuna 日志def objective(trial):    """Optuna 的目标函数: 返回验证集 AUC, Optuna 会最大化它。"""    params = {        'n_estimators': 1000,  # 配合 early stopping 让最优轮数自适应        'learning_rate': trial.suggest_float('learning_rate', 0.01, 0.3, log=True),        'max_depth':     trial.suggest_int('max_depth', 3, 10),        'min_child_weight': trial.suggest_int('min_child_weight', 1, 10),        'subsample':     trial.suggest_float('subsample', 0.6, 1.0),        'colsample_bytree': trial.suggest_float('colsample_bytree', 0.6, 1.0),        'gamma':         trial.suggest_float('gamma', 0, 5),        'reg_alpha':     trial.suggest_float('reg_alpha', 1e-8, 10, log=True),        'reg_lambda':    trial.suggest_float('reg_lambda', 1e-8, 10, log=True),        'scale_pos_weight': scale_pos_weight,        'eval_metric': 'auc',        'early_stopping_rounds': 30,   # 每个 trial 内部依然使用 early stopping        'tree_method': 'hist',        'device': XGB_DEVICE,          # 'cuda' 或 'cpu'        'random_state': 42,        'verbosity': 0,    }    model = xgb.XGBClassifier(**params)    model.fit(        X_train, y_train,        eval_set=[(X_valid, y_valid)],        verbose=False    )    return model.best_score  # 验证集最佳 AUC# 跑 50 个 Trialstudy = optuna.create_study(    direction='maximize',    sampler=optuna.samplers.TPESampler(seed=42))t0 = time.time()study.optimize(objective, n_trials=50, show_progress_bar=False)optuna_seconds = time.time() - t0print(f"=== Optuna 调参结果 ({XGB_DEVICE.upper()}) ===")print(f"50 Trial 总耗时: {optuna_seconds:.2f} 秒 (平均 {optuna_seconds/50:.2f} 秒/trial)")print(f"完成 Trial 数: {len(study.trials)}")print(f"最佳验证集 AUC: {study.best_value:.4f}")print(f"最佳参数:")for k, v in study.best_params.items():    print(f"  {k}: {v}")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-10" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Optuna 搜索过程可视化 ---</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">5</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Trial 历史 (每个 trial 的 AUC + 历史最优)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>trial_values <span class="op">=</span> [t.value <span class="cf">for</span> t <span class="kw">in</span> study.trials <span class="cf">if</span> t.value <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>best_so_far <span class="op">=</span> np.maximum.accumulate(trial_values)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(trial_values) <span class="op">+</span> <span class="dv">1</span>), trial_values,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>             <span class="st">'o-'</span>, color<span class="op">=</span><span class="st">'#3498db'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">'每个 Trial 的 AUC'</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(best_so_far) <span class="op">+</span> <span class="dv">1</span>), best_so_far,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>             <span class="st">'-'</span>, color<span class="op">=</span><span class="st">'#e74c3c'</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">'历史最佳'</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">'Trial 编号'</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">'验证集 AUC'</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'Optuna 搜索过程 (50 Trials)'</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend()</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].grid(<span class="va">True</span>, alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. 参数重要性 (Optuna 内置 fANOVA 分析)</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    importances <span class="op">=</span> optuna.importance.get_param_importances(study)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    names <span class="op">=</span> <span class="bu">list</span>(importances.keys())</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> <span class="bu">list</span>(importances.values())</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].barh(names, values, color<span class="op">=</span><span class="st">'#2ecc71'</span>, edgecolor<span class="op">=</span><span class="st">'white'</span>)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].set_xlabel(<span class="st">'重要性'</span>)</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].set_title(<span class="st">'Optuna 参数重要性 (fANOVA)'</span>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].invert_yaxis()</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> e:</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].text(<span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="ss">f'参数重要性计算失败:</span><span class="ch">\n</span><span class="sc">{</span>e<span class="sc">}</span><span class="ss">'</span>,</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>                 ha<span class="op">=</span><span class="st">'center'</span>, va<span class="op">=</span><span class="st">'center'</span>, transform<span class="op">=</span>axes[<span class="dv">1</span>].transAxes)</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="使用最佳参数训练最终模型-完整-40-特征" class="level2">
+<h2 class="anchored" data-anchor-id="使用最佳参数训练最终模型-完整-40-特征">4. 使用最佳参数训练最终模型 (完整 40 特征)</h2>
+<div id="cell-12" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- 使用 Optuna 找到的最佳参数训练最终模型 ---best_params = {    **study.best_params,    'n_estimators': 2000,    'scale_pos_weight': scale_pos_weight,    'eval_metric': 'auc',    'early_stopping_rounds': 50,    'tree_method': 'hist',    'device': XGB_DEVICE,          # 'cuda' 或 'cpu'    'random_state': 42,}model_full = xgb.XGBClassifier(**best_params)model_full.fit(    X_train, y_train,    eval_set=[(X_valid, y_valid)],    verbose=False)y_proba_full = model_full.predict_proba(X_test)[:, 1]y_pred_full = model_full.predict(X_test)full_test_auc = roc_auc_score(y_test, y_proba_full)print(f"=== 最终模型 (40 特征, {XGB_DEVICE.upper()}) ===")print(f"Early stopping 轮数: {model_full.best_iteration}")print(f"验证集 AUC: {model_full.best_score:.4f}")print(f"测试集 AUC: {full_test_auc:.4f}")print(f"\n分类报告:")print(classification_report(y_test, y_pred_full, target_names=['负样本', '正样本'], digits=4))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="特征重要性排序" class="level2">
+<h2 class="anchored" data-anchor-id="特征重要性排序">5. 特征重要性排序</h2>
+<div id="cell-14" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- 获取特征重要性 (gain 类型: 每次分裂带来的平均增益) ---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>importance_scores <span class="op">=</span> model_full.get_booster().get_score(importance_type<span class="op">=</span><span class="st">'gain'</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># XGBoost 只返回有使用过的特征, 没用过的需补零</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 特征名 'f0','f1',... 映射回原始名</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>imp_df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">'feature'</span>: feature_names,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">'importance'</span>: [importance_scores.get(<span class="ss">f'f</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">'</span>, <span class="fl">0.0</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(feature_names))]</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>imp_df <span class="op">=</span> imp_df.sort_values(<span class="st">'importance'</span>, ascending<span class="op">=</span><span class="va">False</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"=== 特征重要性排序 (前 10) ==="</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(imp_df.head(<span class="dv">10</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">=== 特征重要性排序 (后 10) ==="</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(imp_df.tail(<span class="dv">10</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">重要性为 0 的特征数: </span><span class="sc">{</span>(imp_df[<span class="st">'importance'</span>] <span class="op">==</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-15" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- 可视化特征重要性 ---</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">10</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> [<span class="st">'#e74c3c'</span> <span class="cf">if</span> i <span class="op">&lt;</span> <span class="bu">int</span>(<span class="bu">len</span>(imp_df) <span class="op">*</span> <span class="fl">0.8</span>) <span class="cf">else</span> <span class="st">'#95a5a6'</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(imp_df))]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>ax.barh(imp_df[<span class="st">'feature'</span>], imp_df[<span class="st">'importance'</span>], color<span class="op">=</span>colors, edgecolor<span class="op">=</span><span class="st">'white'</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Gain 重要性'</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'XGBoost 特征重要性排序</span><span class="ch">\n</span><span class="st">(灰色 = 底部 20%, 将被删除)'</span>, fontsize<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ax.invert_yaxis()</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="删除底部-20-特征-重新训练-对比效果" class="level2">
+<h2 class="anchored" data-anchor-id="删除底部-20-特征-重新训练-对比效果">6. 删除底部 20% 特征 → 重新训练 → 对比效果</h2>
+<div id="cell-17" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- 删除底部 20% 特征 ---</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>n_keep <span class="op">=</span> <span class="bu">int</span>(np.ceil(<span class="bu">len</span>(imp_df) <span class="op">*</span> <span class="fl">0.8</span>))  <span class="co"># 保留前 80%</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>kept_features <span class="op">=</span> imp_df[<span class="st">'feature'</span>].iloc[:n_keep].tolist()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>dropped_features <span class="op">=</span> imp_df[<span class="st">'feature'</span>].iloc[n_keep:].tolist()</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"原始特征数:     </span><span class="sc">{</span><span class="bu">len</span>(feature_names)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"保留特征数:     </span><span class="sc">{</span>n_keep<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>n_keep<span class="op">/</span><span class="bu">len</span>(feature_names)<span class="op">*</span><span class="dv">100</span><span class="sc">:.0f}</span><span class="ss">%)"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"删除特征数:     </span><span class="sc">{</span><span class="bu">len</span>(dropped_features)<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span><span class="bu">len</span>(dropped_features)<span class="op">/</span><span class="bu">len</span>(feature_names)<span class="op">*</span><span class="dv">100</span><span class="sc">:.0f}</span><span class="ss">%)"</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">被删除的特征: </span><span class="sc">{</span>dropped_features<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 重新构造训练/验证/测试数据 (只保留 top 80% 特征)</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>kept_idx <span class="op">=</span> [feature_names.index(f) <span class="cf">for</span> f <span class="kw">in</span> kept_features]</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>X_train_sub <span class="op">=</span> X_train[:, kept_idx]</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>X_valid_sub <span class="op">=</span> X_valid[:, kept_idx]</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>X_test_sub  <span class="op">=</span> X_test[:, kept_idx]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-18" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- 用相同的最佳参数, 在精简特征集上重新训练 ---</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>model_sub <span class="op">=</span> xgb.XGBClassifier(<span class="op">**</span>best_params)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>model_sub.fit(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    X_train_sub, y_train,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    eval_set<span class="op">=</span>[(X_valid_sub, y_valid)],</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    verbose<span class="op">=</span><span class="va">False</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>y_proba_sub <span class="op">=</span> model_sub.predict_proba(X_test_sub)[:, <span class="dv">1</span>]</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>sub_test_auc <span class="op">=</span> roc_auc_score(y_test, y_proba_sub)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"=== 特征筛选后模型 (</span><span class="sc">{</span>n_keep<span class="sc">}</span><span class="ss"> 特征) ==="</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Early stopping 轮数: </span><span class="sc">{</span>model_sub<span class="sc">.</span>best_iteration<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"验证集 AUC: </span><span class="sc">{</span>model_sub<span class="sc">.</span>best_score<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"测试集 AUC: </span><span class="sc">{</span>sub_test_auc<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-19" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- 效果对比 ---</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"="</span> <span class="op">*</span> <span class="dv">60</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"  特征筛选效果对比"</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"="</span> <span class="op">*</span> <span class="dv">60</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'配置'</span><span class="sc">:&lt;25}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'特征数'</span><span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'测试集 AUC'</span><span class="sc">:&lt;15}</span><span class="ss">"</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">60</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'完整特征集'</span><span class="sc">:&lt;23}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">len</span>(feature_names)<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span>full_test_auc<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'删除底部 20% 后'</span><span class="sc">:&lt;21}</span><span class="ss"> </span><span class="sc">{</span>n_keep<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span>sub_test_auc<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">60</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>diff <span class="op">=</span> sub_test_auc <span class="op">-</span> full_test_auc</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> diff <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">0.005</span>:</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    verdict <span class="op">=</span> <span class="ss">f"✅ 效果基本保持 (变化 </span><span class="sc">{</span>diff<span class="sc">:+.4f}</span><span class="ss">)，说明删除的特征确实是无用特征"</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    verdict <span class="op">=</span> <span class="ss">f"⚠️ 效果下降 </span><span class="sc">{</span><span class="op">-</span>diff<span class="sc">:.4f}</span><span class="ss">，被删特征中可能还有些价值"</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="sc">{</span>verdict<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 可视化对比</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> roc_curve</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>fpr_f, tpr_f, _ <span class="op">=</span> roc_curve(y_test, y_proba_full)</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>fpr_s, tpr_s, _ <span class="op">=</span> roc_curve(y_test, y_proba_sub)</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>ax.plot(fpr_f, tpr_f, color<span class="op">=</span><span class="st">'#3498db'</span>, lw<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="ss">f'完整特征 (</span><span class="sc">{</span><span class="bu">len</span>(feature_names)<span class="sc">}</span><span class="ss">) AUC=</span><span class="sc">{</span>full_test_auc<span class="sc">:.4f}</span><span class="ss">'</span>)</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>ax.plot(fpr_s, tpr_s, color<span class="op">=</span><span class="st">'#e74c3c'</span>, lw<span class="op">=</span><span class="dv">2</span>, linestyle<span class="op">=</span><span class="st">'--'</span>,</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="ss">f'筛选后 (</span><span class="sc">{</span>n_keep<span class="sc">}</span><span class="ss">) AUC=</span><span class="sc">{</span>sub_test_auc<span class="sc">:.4f}</span><span class="ss">'</span>)</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>ax.plot([<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">1</span>], <span class="st">'k--'</span>, lw<span class="op">=</span><span class="dv">1</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'假阳性率 (FPR)'</span>)</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'真阳性率 (TPR)'</span>)</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'特征筛选前后 ROC 曲线对比'</span>)</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">'lower right'</span>)</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">True</span>, alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="验证标准自查" class="level2">
+<h2 class="anchored" data-anchor-id="验证标准自查">7. 验证标准自查</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 40%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>标准</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>模型只使用 XGBoost</td>
+<td>全流程只使用 <code>xgb.XGBClassifier</code>, 无其他模型</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Optuna 跑 50 个 Trial 寻找最佳参数</td>
+<td><code>study.optimize(objective, n_trials=50)</code>，搜索 8 个超参数</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>使用 early_stopping_rounds</td>
+<td>Baseline、Optuna 每个 Trial、最终模型均设置 <code>early_stopping_rounds=50</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>特征重要性排序 + 删除底部 20% 对比</td>
+<td>按 <code>gain</code> 重要性排序，删除底部 20%，对比测试集 AUC</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="小结" class="level2">
+<h2 class="anchored" data-anchor-id="小结">8. 小结</h2>
+<ol type="1">
+<li><p><strong>Early stopping 是 XGBoost 防过拟合的核心机制</strong> — 设一个偏大的 <code>n_estimators</code>，配合 <code>early_stopping_rounds</code>，模型会自动在验证集指标不再提升时停止，选择最优树数。XGBoost 3.x 中该参数放在构造函数里。</p></li>
+<li><p><strong>Optuna 的 TPE 采样器远比网格搜索高效</strong> — 在 8 维连续+整数混合空间里，50 个 Trial 通常就能找到接近最优的配置。Optuna 还内置 fANOVA 参数重要性分析，帮你理解哪些超参数最关键。</p></li>
+<li><p><strong>不平衡数据的两个关键技巧</strong>：使用 <code>scale_pos_weight = #负/#正</code> 校正损失，使用 <code>eval_metric='auc'</code> 而非 accuracy 作为评估。</p></li>
+<li><p><strong>特征重要性可用于特征筛选</strong> — 删除底部 20% 的低重要性特征通常不会显著损害性能，反而能加速训练和推理。但注意 XGBoost 的内置重要性会偏向高基数特征，更严格的做法是用 Permutation Importance 或 SHAP。</p></li>
+<li><p><strong>三分数据集的标准工作流</strong>：train 用于拟合，valid 用于 early stopping 和调参，test 只在最后揭盅 — 避免对 valid 过拟合造成的乐观偏差。</p></li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -1,0 +1,39 @@
+[
+  {
+    "listing": "/index.html",
+    "items": [
+      "/sklearn-learning/01-simple-imputer.html",
+      "/sklearn-learning/02-standard-scaler.html",
+      "/sklearn-learning/03-minmax-scaler.html",
+      "/sklearn-learning/04-onehot-encoder.html",
+      "/sklearn-learning/05-label-encoder.html",
+      "/sklearn-learning/06-linear-regression.html",
+      "/sklearn-learning/07-logistic-regression.html",
+      "/sklearn-learning/08-ridge-lasso.html",
+      "/sklearn-learning/09-decision-tree.html",
+      "/sklearn-learning/10-knn.html",
+      "/sklearn-learning/11-naive-bayes.html",
+      "/sklearn-learning/12-kmeans.html",
+      "/sklearn-learning/13-pca.html",
+      "/sklearn-learning/14-train-test-split.html",
+      "/sklearn-learning/15-cross-validation.html",
+      "/sklearn-learning/16-grid-search.html",
+      "/sklearn-learning/17-metrics.html",
+      "/sklearn-learning/18-pipeline.html",
+      "/sklearn-learning/19-capstone-titanic.html",
+      "/xgboost-learning/01-ensemble-bagging-vs-boosting.html",
+      "/xgboost-learning/02-xgboost-core-principles.html",
+      "/xgboost-learning/03-xgboost-sklearn-api.html",
+      "/xgboost-learning/04-xgboost-native-dmatrix.html",
+      "/xgboost-learning/05-xgboost-hyperparameter-tuning.html",
+      "/xgboost-learning/06-xgboost-feature-importance.html",
+      "/xgboost-learning/07-capstone-imbalanced-binary.html",
+      "/lightgbm-learning/01-lightgbm-vs-xgboost-principles.html",
+      "/lightgbm-learning/02-lightgbm-api-and-params.html",
+      "/lightgbm-learning/03-lightgbm-categorical-features.html",
+      "/lightgbm-learning/04-lightgbm-hyperparameter-tuning.html",
+      "/lightgbm-learning/05-lightgbm-advanced-features.html",
+      "/lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.html"
+    ]
+  }
+]

@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>18 - Pipeline 流水线（含 Data Leakage 讲解） – ML Learning Notebooks</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-d0ae9245876894da5ac7e18953ecc5cc.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ed7ce191019562c1139d886a8a5402a6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-7fe36c1697ce4864ddd5f485b1b184b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-ed7ce191019562c1139d886a8a5402a6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ML Learning Notebooks</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">首页</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-sklearn" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">sklearn</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-sklearn">    
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/01-simple-imputer.html">
+ <span class="dropdown-text">SimpleImputer — 缺失值填充</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/02-standard-scaler.html">
+ <span class="dropdown-text">StandardScaler — 标准化</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/03-minmax-scaler.html">
+ <span class="dropdown-text">MinMaxScaler — 归一化</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/04-onehot-encoder.html">
+ <span class="dropdown-text">OneHotEncoder — 独热编码</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/05-label-encoder.html">
+ <span class="dropdown-text">LabelEncoder — 标签编码</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/06-linear-regression.html">
+ <span class="dropdown-text">06 — 线性回归 (Linear Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/07-logistic-regression.html">
+ <span class="dropdown-text">07 — 逻辑回归 (Logistic Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/08-ridge-lasso.html">
+ <span class="dropdown-text">08 — 岭回归与 Lasso (Ridge &amp; Lasso Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/09-decision-tree.html">
+ <span class="dropdown-text">09 — 决策树 (Decision Tree)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/10-knn.html">
+ <span class="dropdown-text">10 — K近邻 (K-Nearest Neighbors)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/11-naive-bayes.html">
+ <span class="dropdown-text">11 - 朴素贝叶斯 (Naive Bayes)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/12-kmeans.html">
+ <span class="dropdown-text">12 - K-Means 聚类 (K-Means Clustering)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/13-pca.html">
+ <span class="dropdown-text">13. PCA 降维 (Principal Component Analysis)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/14-train-test-split.html">
+ <span class="dropdown-text">14 - 训练/测试集划分 (Train/Test Split)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/15-cross-validation.html">
+ <span class="dropdown-text">15 - 交叉验证 (Cross-Validation)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/16-grid-search.html">
+ <span class="dropdown-text">16 - 网格搜索调参 (GridSearchCV)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/17-metrics.html">
+ <span class="dropdown-text">17 - 评估指标 (Accuracy / Precision / Recall / F1 / ROC-AUC)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/18-pipeline.html">
+ <span class="dropdown-text">18 - Pipeline 流水线（含 Data Leakage 讲解）</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/19-capstone-titanic.html">
+ <span class="dropdown-text">19 — Capstone: Titanic 生存预测 端到端项目</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-xgboost" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">XGBoost</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-xgboost">    
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/01-ensemble-bagging-vs-boosting.html">
+ <span class="dropdown-text">01 — 集成学习：Bagging vs Boosting (Ensemble Learning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/02-xgboost-core-principles.html">
+ <span class="dropdown-text">02 — XGBoost 核心原理 (Core Principles)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/03-xgboost-sklearn-api.html">
+ <span class="dropdown-text">03 — XGBoost sklearn 兼容 API (sklearn-compatible API)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/04-xgboost-native-dmatrix.html">
+ <span class="dropdown-text">04 — XGBoost 原生 API 与 DMatrix (Native API &amp; DMatrix)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/05-xgboost-hyperparameter-tuning.html">
+ <span class="dropdown-text">05 — XGBoost 超参数调优 (Hyperparameter Tuning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/06-xgboost-feature-importance.html">
+ <span class="dropdown-text">06 — XGBoost 特征重要性 (Feature Importance)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/07-capstone-imbalanced-binary.html">
+ <span class="dropdown-text">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lightgbm" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">LightGBM</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lightgbm">    
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/01-lightgbm-vs-xgboost-principles.html">
+ <span class="dropdown-text">01 — LightGBM vs XGBoost 核心原理 (Core Principles)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/02-lightgbm-api-and-params.html">
+ <span class="dropdown-text">02 — LightGBM sklearn API 与超参数 (API and Hyperparameters)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/03-lightgbm-categorical-features.html">
+ <span class="dropdown-text">03 — LightGBM 原生类别特征支持 (Categorical Features)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/04-lightgbm-hyperparameter-tuning.html">
+ <span class="dropdown-text">04 — LightGBM 超参数调优 (Hyperparameter Tuning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/05-lightgbm-advanced-features.html">
+ <span class="dropdown-text">05 — LightGBM 进阶特性 (Advanced Features)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.html">
+ <span class="dropdown-text">06 — LightGBM vs XGBoost 综合对比 (Benchmark)</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../sklearn-learning/01-simple-imputer.html">scikit-learn</a></li><li class="breadcrumb-item"><a href="../sklearn-learning/18-pipeline.html">18 - Pipeline 流水线（含 Data Leakage 讲解）</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">首页</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">scikit-learn</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/01-simple-imputer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SimpleImputer — 缺失值填充</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/02-standard-scaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">StandardScaler — 标准化</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/03-minmax-scaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MinMaxScaler — 归一化</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/04-onehot-encoder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">OneHotEncoder — 独热编码</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/05-label-encoder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">LabelEncoder — 标签编码</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/06-linear-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — 线性回归 (Linear Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/07-logistic-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">07 — 逻辑回归 (Logistic Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/08-ridge-lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">08 — 岭回归与 Lasso (Ridge &amp; Lasso Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/09-decision-tree.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">09 — 决策树 (Decision Tree)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/10-knn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 — K近邻 (K-Nearest Neighbors)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/11-naive-bayes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11 - 朴素贝叶斯 (Naive Bayes)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/12-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12 - K-Means 聚类 (K-Means Clustering)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/13-pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. PCA 降维 (Principal Component Analysis)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/14-train-test-split.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14 - 训练/测试集划分 (Train/Test Split)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/15-cross-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15 - 交叉验证 (Cross-Validation)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/16-grid-search.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16 - 网格搜索调参 (GridSearchCV)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/17-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17 - 评估指标 (Accuracy / Precision / Recall / F1 / ROC-AUC)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/18-pipeline.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">18 - Pipeline 流水线（含 Data Leakage 讲解）</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/19-capstone-titanic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19 — Capstone: Titanic 生存预测 端到端项目</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">XGBoost</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/01-ensemble-bagging-vs-boosting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">01 — 集成学习：Bagging vs Boosting (Ensemble Learning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/02-xgboost-core-principles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">02 — XGBoost 核心原理 (Core Principles)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/03-xgboost-sklearn-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">03 — XGBoost sklearn 兼容 API (sklearn-compatible API)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/04-xgboost-native-dmatrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">04 — XGBoost 原生 API 与 DMatrix (Native API &amp; DMatrix)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/05-xgboost-hyperparameter-tuning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">05 — XGBoost 超参数调优 (Hyperparameter Tuning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/06-xgboost-feature-importance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — XGBoost 特征重要性 (Feature Importance)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/07-capstone-imbalanced-binary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">LightGBM</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/01-lightgbm-vs-xgboost-principles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">01 — LightGBM vs XGBoost 核心原理 (Core Principles)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/02-lightgbm-api-and-params.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">02 — LightGBM sklearn API 与超参数 (API and Hyperparameters)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/03-lightgbm-categorical-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">03 — LightGBM 原生类别特征支持 (Categorical Features)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/04-lightgbm-hyperparameter-tuning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">04 — LightGBM 超参数调优 (Hyperparameter Tuning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/05-lightgbm-advanced-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">05 — LightGBM 进阶特性 (Advanced Features)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — LightGBM vs XGBoost 综合对比 (Benchmark)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#是什么what" id="toc-是什么what" class="nav-link active" data-scroll-target="#是什么what">1. 是什么（What）</a>
+  <ul class="collapse">
+  <li><a href="#c软件工程类比" id="toc-c软件工程类比" class="nav-link" data-scroll-target="#c软件工程类比">C++/软件工程类比</a></li>
+  </ul></li>
+  <li><a href="#解决什么问题why" id="toc-解决什么问题why" class="nav-link" data-scroll-target="#解决什么问题why">2. 解决什么问题（Why）</a>
+  <ul class="collapse">
+  <li><a href="#问题-1数据泄露data-leakage-最重要的原因" id="toc-问题-1数据泄露data-leakage-最重要的原因" class="nav-link" data-scroll-target="#问题-1数据泄露data-leakage-最重要的原因">问题 1：数据泄露（Data Leakage）— 最重要的原因！</a></li>
+  <li><a href="#问题-2代码组织混乱" id="toc-问题-2代码组织混乱" class="nav-link" data-scroll-target="#问题-2代码组织混乱">问题 2：代码组织混乱</a></li>
+  <li><a href="#问题-3交叉验证和超参搜索" id="toc-问题-3交叉验证和超参搜索" class="nav-link" data-scroll-target="#问题-3交叉验证和超参搜索">问题 3：交叉验证和超参搜索</a></li>
+  </ul></li>
+  <li><a href="#怎么解决的how" id="toc-怎么解决的how" class="nav-link" data-scroll-target="#怎么解决的how">3. 怎么解决的（How）</a>
+  <ul class="collapse">
+  <li><a href="#核心原理" id="toc-核心原理" class="nav-link" data-scroll-target="#核心原理">核心原理</a></li>
+  <li><a href="#关键设计" id="toc-关键设计" class="nav-link" data-scroll-target="#关键设计">关键设计</a></li>
+  </ul></li>
+  <li><a href="#代码实战" id="toc-代码实战" class="nav-link" data-scroll-target="#代码实战">4. 代码实战</a>
+  <ul class="collapse">
+  <li><a href="#构造合成数据集" id="toc-构造合成数据集" class="nav-link" data-scroll-target="#构造合成数据集">4.1 构造合成数据集</a></li>
+  <li><a href="#数据泄露演示leaky-vs-correct" id="toc-数据泄露演示leaky-vs-correct" class="nav-link" data-scroll-target="#数据泄露演示leaky-vs-correct">4.2 数据泄露演示：Leaky vs Correct</a></li>
+  <li><a href="#基础-pipeline-构建" id="toc-基础-pipeline-构建" class="nav-link" data-scroll-target="#基础-pipeline-构建">4.3 基础 Pipeline 构建</a></li>
+  <li><a href="#columntransformer处理混合类型数据" id="toc-columntransformer处理混合类型数据" class="nav-link" data-scroll-target="#columntransformer处理混合类型数据">4.4 ColumnTransformer：处理混合类型数据</a></li>
+  <li><a href="#pipeline-gridsearchcv超参数搜索" id="toc-pipeline-gridsearchcv超参数搜索" class="nav-link" data-scroll-target="#pipeline-gridsearchcv超参数搜索">4.5 Pipeline + GridSearchCV：超参数搜索</a></li>
+  <li><a href="#make_pipeline-简写" id="toc-make_pipeline-简写" class="nav-link" data-scroll-target="#make_pipeline-简写">4.6 make_pipeline 简写</a></li>
+  <li><a href="#综合实战完整的真实世界流水线" id="toc-综合实战完整的真实世界流水线" class="nav-link" data-scroll-target="#综合实战完整的真实世界流水线">4.7 综合实战：完整的真实世界流水线</a></li>
+  </ul></li>
+  <li><a href="#小结" id="toc-小结" class="nav-link" data-scroll-target="#小结">5. 小结</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../sklearn-learning/01-simple-imputer.html">scikit-learn</a></li><li class="breadcrumb-item"><a href="../sklearn-learning/18-pipeline.html">18 - Pipeline 流水线（含 Data Leakage 讲解）</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">18 - Pipeline 流水线（含 Data Leakage 讲解）</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>将预处理步骤和模型训练串联成一个对象，防止数据泄露，简化工作流。</p>
+<div id="cell-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> font_manager, rcParams</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Load Chinese fonts explicitly for WSL / Linux environments.</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>font_paths <span class="op">=</span> [</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">'/mnt/c/Windows/Fonts/msyh.ttc'</span>,      <span class="co"># Microsoft YaHei</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">'/mnt/c/Windows/Fonts/msyhbd.ttc'</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">'/mnt/c/Windows/Fonts/simhei.ttf'</span>,    <span class="co"># SimHei</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">'/mnt/c/Windows/Fonts/simsun.ttc'</span>,    <span class="co"># SimSun</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> font_path <span class="kw">in</span> font_paths:</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> os.path.exists(font_path):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            font_manager.fontManager.addfont(font_path)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">Exception</span>:</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">pass</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>rcParams[<span class="st">'font.sans-serif'</span>] <span class="op">=</span> [<span class="st">'Microsoft YaHei'</span>, <span class="st">'SimHei'</span>, <span class="st">'SimSun'</span>, <span class="st">'DejaVu Sans'</span>]</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>rcParams[<span class="st">'axes.unicode_minus'</span>] <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>np.random.seed(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="是什么what" class="level2">
+<h2 class="anchored" data-anchor-id="是什么what">1. 是什么（What）</h2>
+<p><strong>Pipeline（流水线）</strong> 是 scikit-learn 提供的一种机制，将多个数据处理步骤和最终的模型训练 <strong>串联成一个对象</strong>。调用 <code>fit()</code> 时，它会按顺序执行每个步骤；调用 <code>predict()</code> 时，数据会依次流过每个变换器，最后到达估计器。</p>
+<section id="c软件工程类比" class="level3">
+<h3 class="anchored" data-anchor-id="c软件工程类比">C++/软件工程类比</h3>
+<p><strong>类比 1：C++ 编译流水线</strong></p>
+<pre><code>源代码 → 预处理器(#include展开) → 编译器(生成汇编) → 汇编器(生成.o) → 链接器(生成可执行文件)</code></pre>
+<p>每个阶段接收上一阶段的输出，进行变换，传递给下一阶段。你不会手动一步步调用 <code>cpp → cc1 → as → ld</code>，而是用 <code>g++</code> 一条命令搞定。Pipeline 就是 ML 世界的 <code>g++</code>。</p>
+<p><strong>类比 2：CI/CD 流水线（GitHub Actions / Jenkins）</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> checkout</span><span class="co">      # 获取数据</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> lint</span><span class="co">           # 预处理/清洗</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> test</span><span class="co">           # 特征变换</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> build</span><span class="co">          # 模型训练</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> deploy</span><span class="co">         # 预测/上线</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>类比 3：Unix 管道</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> data.csv <span class="kw">|</span> <span class="ex">clean_missing</span> <span class="kw">|</span> <span class="ex">scale_features</span> <span class="kw">|</span> <span class="ex">train_model</span> <span class="kw">|</span> <span class="ex">predict</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>每个命令只做一件事，通过管道 <code>|</code> 串联。Pipeline 就是 sklearn 版的 Unix pipe。</p>
+<p><strong>类比 4：C++ 中的 ranges/views（C++20）</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> result <span class="op">=</span> data <span class="op">|</span> views<span class="op">::</span>filter<span class="op">(</span>not_null<span class="op">)</span> </span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                   <span class="op">|</span> views<span class="op">::</span>transform<span class="op">(</span>scale<span class="op">)</span> </span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                   <span class="op">|</span> views<span class="op">::</span>transform<span class="op">(</span>encode<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Pipeline 的设计哲学与此完全一致：<strong>声明式地描述数据变换链</strong>，而不是命令式地一步步操作。</p>
+</section>
+</section>
+<section id="解决什么问题why" class="level2">
+<h2 class="anchored" data-anchor-id="解决什么问题why">2. 解决什么问题（Why）</h2>
+<section id="问题-1数据泄露data-leakage-最重要的原因" class="level3">
+<h3 class="anchored" data-anchor-id="问题-1数据泄露data-leakage-最重要的原因">问题 1：数据泄露（Data Leakage）— 最重要的原因！</h3>
+<p>这是 Pipeline 存在的 <strong>首要原因</strong>。没有 Pipeline，非常容易犯以下错误：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ❌ 错误做法：在全部数据上 fit，泄露了测试集信息</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>scaler <span class="op">=</span> StandardScaler()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>X_scaled <span class="op">=</span> scaler.fit_transform(X)      <span class="co"># scaler 看到了测试集的均值和方差！</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>X_train, X_test <span class="op">=</span> train_test_split(X_scaled, ...)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>model.fit(X_train, y_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>问题在哪？<code>StandardScaler.fit()</code> 计算了 <strong>整个数据集</strong> 的均值和标准差，包括测试集。这意味着： - 训练时模型间接”看到”了测试数据的统计信息 - 测试集上的评估结果会 <strong>偏高</strong>（过于乐观） - 部署到生产环境后，模型表现会比预期差</p>
+<p>这就像考试前偷看了答案——成绩看起来很好，但实际能力并没有那么强。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ✅ 正确做法：先分割，只在训练集上 fit</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>X_train, X_test <span class="op">=</span> train_test_split(X, ...)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>scaler <span class="op">=</span> StandardScaler()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>X_train_scaled <span class="op">=</span> scaler.fit_transform(X_train)  <span class="co"># 只看训练集</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>X_test_scaled <span class="op">=</span> scaler.transform(X_test)         <span class="co"># 用训练集的参数变换测试集</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>model.fit(X_train_scaled, y_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Pipeline 自动帮你做到这一点！</p>
+</section>
+<section id="问题-2代码组织混乱" class="level3">
+<h3 class="anchored" data-anchor-id="问题-2代码组织混乱">问题 2：代码组织混乱</h3>
+<p>没有 Pipeline 时，你需要手动管理每个步骤的顺序、每个 transformer 的状态。步骤一多，代码就变成意大利面条。Pipeline 把所有步骤封装成 <strong>一个对象</strong>，一次 <code>fit</code>，一次 <code>predict</code>。</p>
+</section>
+<section id="问题-3交叉验证和超参搜索" class="level3">
+<h3 class="anchored" data-anchor-id="问题-3交叉验证和超参搜索">问题 3：交叉验证和超参搜索</h3>
+<p>使用 <code>cross_val_score</code> 或 <code>GridSearchCV</code> 时，每个 fold 都需要 <strong>重新 fit 预处理器</strong>。如果手动管理，极易出错。Pipeline 确保每个 fold 的预处理都是在该 fold 的训练数据上独立 fit 的。</p>
+</section>
+</section>
+<section id="怎么解决的how" class="level2">
+<h2 class="anchored" data-anchor-id="怎么解决的how">3. 怎么解决的（How）</h2>
+<section id="核心原理" class="level3">
+<h3 class="anchored" data-anchor-id="核心原理">核心原理</h3>
+<p>Pipeline 内部的工作流程：</p>
+<pre><code>pipeline.fit(X_train, y_train) 时：
+┌─────────────────────────────────────────────────────────────────┐
+│  X_train                                                        │
+│    │                                                            │
+│    ▼                                                            │
+│  Step 1 (Transformer): fit_transform(X_train)                  │
+│    │  → 学习参数（如均值、方差）并变换数据                          │
+│    ▼                                                            │
+│  Step 2 (Transformer): fit_transform(X_transformed_1)          │
+│    │  → 在变换后的数据上学习参数并再次变换                          │
+│    ▼                                                            │
+│  Step N (Estimator): fit(X_transformed_final, y_train)         │
+│    │  → 最后一步是模型，只 fit 不 transform                       │
+└─────────────────────────────────────────────────────────────────┘
+
+pipeline.predict(X_test) 时：
+┌─────────────────────────────────────────────────────────────────┐
+│  X_test                                                         │
+│    │                                                            │
+│    ▼                                                            │
+│  Step 1 (Transformer): transform(X_test)  ← 注意：不是 fit！     │
+│    │  → 用训练时学到的参数变换测试数据                              │
+│    ▼                                                            │
+│  Step 2 (Transformer): transform(X_transformed_1)              │
+│    │                                                            │
+│    ▼                                                            │
+│  Step N (Estimator): predict(X_transformed_final)              │
+└─────────────────────────────────────────────────────────────────┘</code></pre>
+</section>
+<section id="关键设计" class="level3">
+<h3 class="anchored" data-anchor-id="关键设计">关键设计</h3>
+<ol type="1">
+<li><strong>除最后一步外，所有步骤必须是 Transformer</strong>（实现 <code>fit</code> + <code>transform</code>）</li>
+<li><strong>最后一步可以是 Estimator</strong>（只需实现 <code>fit</code>，可选 <code>predict</code>）</li>
+<li><strong><code>fit</code> 时逐步 <code>fit_transform</code>，<code>predict</code> 时逐步 <code>transform</code></strong> — 这就是防止数据泄露的关键</li>
+<li><strong>ColumnTransformer</strong> 可以对不同列应用不同的变换（数值列缩放，类别列编码）</li>
+<li><strong>超参数通过 <code>步骤名__参数名</code> 语法访问</strong>，与 GridSearchCV 无缝配合</li>
+</ol>
+<div id="cell-6" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === Visualization: Pipeline flow diagram ===</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Left: fit() flow ---</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> axes[<span class="dv">0</span>]</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'pipeline.fit(X_train, y_train)'</span>, fontsize<span class="op">=</span><span class="dv">12</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>ax.axis(<span class="st">'off'</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>fit_steps <span class="op">=</span> [</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">9.0</span>, <span class="st">'X_train'</span>, <span class="st">'#3498db'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">7.2</span>, <span class="st">'SimpleImputer</span><span class="ch">\n</span><span class="st">fit_transform()'</span>, <span class="st">'#e74c3c'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">5.4</span>, <span class="st">'StandardScaler</span><span class="ch">\n</span><span class="st">fit_transform()'</span>, <span class="st">'#e74c3c'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">3.6</span>, <span class="st">'OneHotEncoder</span><span class="ch">\n</span><span class="st">fit_transform()'</span>, <span class="st">'#e74c3c'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">1.8</span>, <span class="st">'LogisticRegression</span><span class="ch">\n</span><span class="st">fit()'</span>, <span class="st">'#2ecc71'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x, y, text, color, tc <span class="kw">in</span> fit_steps:</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    bbox <span class="op">=</span> <span class="bu">dict</span>(boxstyle<span class="op">=</span><span class="st">'round,pad=0.4'</span>, facecolor<span class="op">=</span>color, alpha<span class="op">=</span><span class="fl">0.85</span>)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    ax.text(x, y, text, ha<span class="op">=</span><span class="st">'center'</span>, va<span class="op">=</span><span class="st">'center'</span>, fontsize<span class="op">=</span><span class="dv">9</span>,</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>            color<span class="op">=</span>tc, fontweight<span class="op">=</span><span class="st">'bold'</span>, bbox<span class="op">=</span>bbox)</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(fit_steps) <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    ax.annotate(<span class="st">''</span>, xy<span class="op">=</span>(<span class="dv">5</span>, fit_steps[i<span class="op">+</span><span class="dv">1</span>][<span class="dv">1</span>] <span class="op">+</span> <span class="fl">0.55</span>),</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>                xytext<span class="op">=</span>(<span class="dv">5</span>, fit_steps[i][<span class="dv">1</span>] <span class="op">-</span> <span class="fl">0.55</span>),</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>                arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">'-&gt;'</span>, color<span class="op">=</span><span class="st">'#333'</span>, lw<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">8.5</span>, <span class="fl">7.2</span>, <span class="st">'学习参数</span><span class="ch">\n</span><span class="st">(mean, std...)'</span>, fontsize<span class="op">=</span><span class="dv">8</span>, ha<span class="op">=</span><span class="st">'center'</span>,</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>        va<span class="op">=</span><span class="st">'center'</span>, style<span class="op">=</span><span class="st">'italic'</span>, color<span class="op">=</span><span class="st">'#e74c3c'</span>)</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Right: predict() flow ---</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> axes[<span class="dv">1</span>]</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'pipeline.predict(X_test)'</span>, fontsize<span class="op">=</span><span class="dv">12</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>ax.axis(<span class="st">'off'</span>)</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>pred_steps <span class="op">=</span> [</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">9.0</span>, <span class="st">'X_test'</span>, <span class="st">'#3498db'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">7.2</span>, <span class="st">'SimpleImputer</span><span class="ch">\n</span><span class="st">transform()'</span>, <span class="st">'#f39c12'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">5.4</span>, <span class="st">'StandardScaler</span><span class="ch">\n</span><span class="st">transform()'</span>, <span class="st">'#f39c12'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">3.6</span>, <span class="st">'OneHotEncoder</span><span class="ch">\n</span><span class="st">transform()'</span>, <span class="st">'#f39c12'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">5</span>, <span class="fl">1.8</span>, <span class="st">'LogisticRegression</span><span class="ch">\n</span><span class="st">predict()'</span>, <span class="st">'#2ecc71'</span>, <span class="st">'white'</span>),</span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x, y, text, color, tc <span class="kw">in</span> pred_steps:</span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>    bbox <span class="op">=</span> <span class="bu">dict</span>(boxstyle<span class="op">=</span><span class="st">'round,pad=0.4'</span>, facecolor<span class="op">=</span>color, alpha<span class="op">=</span><span class="fl">0.85</span>)</span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a>    ax.text(x, y, text, ha<span class="op">=</span><span class="st">'center'</span>, va<span class="op">=</span><span class="st">'center'</span>, fontsize<span class="op">=</span><span class="dv">9</span>,</span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>            color<span class="op">=</span>tc, fontweight<span class="op">=</span><span class="st">'bold'</span>, bbox<span class="op">=</span>bbox)</span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(pred_steps) <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>    ax.annotate(<span class="st">''</span>, xy<span class="op">=</span>(<span class="dv">5</span>, pred_steps[i<span class="op">+</span><span class="dv">1</span>][<span class="dv">1</span>] <span class="op">+</span> <span class="fl">0.55</span>),</span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>                xytext<span class="op">=</span>(<span class="dv">5</span>, pred_steps[i][<span class="dv">1</span>] <span class="op">-</span> <span class="fl">0.55</span>),</span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>                arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">'-&gt;'</span>, color<span class="op">=</span><span class="st">'#333'</span>, lw<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">8.5</span>, <span class="fl">7.2</span>, <span class="st">'不重新学习！</span><span class="ch">\n</span><span class="st">用训练时的参数'</span>, fontsize<span class="op">=</span><span class="dv">8</span>, ha<span class="op">=</span><span class="st">'center'</span>,</span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>        va<span class="op">=</span><span class="st">'center'</span>, style<span class="op">=</span><span class="st">'italic'</span>, color<span class="op">=</span><span class="st">'#f39c12'</span>)</span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">'pipeline_flow.png'</span>, dpi<span class="op">=</span><span class="dv">100</span>, bbox_inches<span class="op">=</span><span class="st">'tight'</span>)</span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'红色 = fit_transform (学习+变换)，橙色 = transform (只变换，用已学参数)'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="代码实战" class="level2">
+<h2 class="anchored" data-anchor-id="代码实战">4. 代码实战</h2>
+<section id="构造合成数据集" class="level3">
+<h3 class="anchored" data-anchor-id="构造合成数据集">4.1 构造合成数据集</h3>
+<p>我们构造一个包含 <strong>数值列（不同尺度、有缺失值）</strong> 和 <strong>类别列</strong> 的数据集，模拟真实场景。</p>
+<div id="cell-8" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === Create a synthetic dataset with mixed types ===from sklearn.model_selection import train_test_splitn_samples = 500rng = np.random.RandomState(42)# Numeric features with different scalesage = rng.normal(40, 12, n_samples).clip(18, 80)            # age: 18-80income = rng.exponential(50000, n_samples).clip(10000, 500000)  # income: large scalecredit_score = rng.normal(650, 80, n_samples).clip(300, 850)    # credit score: 300-850hours_per_week = rng.normal(40, 10, n_samples).clip(5, 80)      # work hours# Inject missing values (~10%)age_with_nan = age.copy()age_with_nan[rng.choice(n_samples, 50, replace=False)] = np.nanincome_with_nan = income.copy()income_with_nan[rng.choice(n_samples, 40, replace=False)] = np.nan# Categorical featureseducation = rng.choice(['High School', 'Bachelor', 'Master', 'PhD'], n_samples,                       p=[0.3, 0.4, 0.2, 0.1])employment = rng.choice(['Full-time', 'Part-time', 'Self-employed', 'Unemployed'], n_samples,                        p=[0.5, 0.2, 0.2, 0.1])# Create target: binary classification (loan approval)# Higher income, higher credit score, higher education → more likely approvededu_map = {'High School': 0, 'Bachelor': 1, 'Master': 2, 'PhD': 3}score = (0.3 * (credit_score - 300) / 550 +         0.3 * (income - 10000) / 490000 +         0.2 * np.array([edu_map[e] for e in education]) / 3 +         0.2 * (hours_per_week - 5) / 75)prob = 1 / (1 + np.exp(-5 * (score - 0.45)))target = rng.binomial(1, prob)# Build DataFramedf = pd.DataFrame({    'age': age_with_nan,    'income': income_with_nan,    'credit_score': credit_score,    'hours_per_week': hours_per_week,    'education': education,    'employment': employment,    'approved': target})print(f"Dataset shape: {df.shape}")print(f"Target distribution:\n{df['approved'].value_counts()}")print(f"\nMissing values:\n{df.isnull().sum()}")print(f"\nFirst 5 rows:")df.head()</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="数据泄露演示leaky-vs-correct" class="level3">
+<h3 class="anchored" data-anchor-id="数据泄露演示leaky-vs-correct">4.2 数据泄露演示：Leaky vs Correct</h3>
+<p>下面我们用同一个数据集，分别演示 <strong>有泄露</strong> 和 <strong>无泄露</strong> 的做法，对比测试集准确率。</p>
+<div id="cell-10" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === Data Leakage Demonstration: Leaky vs Correct ===from sklearn.preprocessing import StandardScalerfrom sklearn.linear_model import LogisticRegressionfrom sklearn.metrics import accuracy_score# Use only numeric columns without NaN for this demonumeric_cols = ['credit_score', 'hours_per_week']X_demo = df[numeric_cols].valuesy_demo = df['approved'].values# Run multiple trials to show the systematic biasn_trials = 50leaky_scores = []correct_scores = []for i in range(n_trials):    # --- WRONG: Leaky approach ---    # fit scaler on ALL data (including future test data)    scaler_leaky = StandardScaler()    X_scaled_all = scaler_leaky.fit_transform(X_demo)  # </span><span class="al">BUG</span><span class="co">: sees test data!    X_train_l, X_test_l, y_train_l, y_test_l = train_test_split(        X_scaled_all, y_demo, test_size=0.3, random_state=i)    model_leaky = LogisticRegression(random_state=42, max_iter=1000)    model_leaky.fit(X_train_l, y_train_l)    leaky_scores.append(accuracy_score(y_test_l, model_leaky.predict(X_test_l)))    # --- CORRECT: No leakage ---    # split FIRST, then fit scaler only on training data    X_train_c, X_test_c, y_train_c, y_test_c = train_test_split(        X_demo, y_demo, test_size=0.3, random_state=i)    scaler_correct = StandardScaler()    X_train_c_scaled = scaler_correct.fit_transform(X_train_c)  # only train    X_test_c_scaled = scaler_correct.transform(X_test_c)        # transform only    model_correct = LogisticRegression(random_state=42, max_iter=1000)    model_correct.fit(X_train_c_scaled, y_train_c)    correct_scores.append(accuracy_score(y_test_c, model_correct.predict(X_test_c_scaled)))leaky_mean = np.mean(leaky_scores)correct_mean = np.mean(correct_scores)leaky_std = np.std(leaky_scores)correct_std = np.std(correct_scores)print("=== Data Leakage Comparison (50 trials) ===")print(f"Leaky approach:  mean accuracy = {leaky_mean:.4f} (+/- {leaky_std:.4f})")print(f"Correct approach: mean accuracy = {correct_mean:.4f} (+/- {correct_std:.4f})")print(f"Difference: {leaky_mean - correct_mean:+.4f}")print(f"\nThe leaky approach tends to report slightly higher accuracy,")print(f"giving a false sense of model performance.")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-11" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === Visualization: Data Leakage Comparison ===fig, axes = plt.subplots(1, 2, figsize=(10, 6))# --- Left: Bar chart comparing mean accuracy ---ax = axes[0]methods = ['Leaky\n(有泄露)', 'Correct\n(无泄露)']means = [leaky_mean, correct_mean]stds = [leaky_std, correct_std]colors = ['#e74c3c', '#2ecc71']bars = ax.bar(methods, means, yerr=stds, capsize=8, color=colors,              edgecolor='white', linewidth=2, width=0.5, alpha=0.85)# Add value labels on barsfor bar, mean, std in zip(bars, means, stds):    ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + std + 0.005,            f'{mean:.4f}', ha='center', va='bottom', fontsize=12, fontweight='bold')ax.set_ylabel('Test Accuracy', fontsize=12)ax.set_title('数据泄露 vs 正确做法\n平均测试准确率对比 (50次试验)', fontsize=13)ax.set_ylim(min(means) - 0.05, max(means) + 0.05)ax.axhline(y=correct_mean, color='#2ecc71', linestyle='--', alpha=0.4)# --- Right: Distribution of scores across trials ---ax = axes[1]ax.hist(leaky_scores, bins=15, alpha=0.6, color='#e74c3c', label='Leaky (有泄露)', edgecolor='white')ax.hist(correct_scores, bins=15, alpha=0.6, color='#2ecc71', label='Correct (无泄露)', edgecolor='white')ax.axvline(leaky_mean, color='#e74c3c', linestyle='--', linewidth=2, label=f'Leaky mean={leaky_mean:.4f}')ax.axvline(correct_mean, color='#2ecc71', linestyle='--', linewidth=2, label=f'Correct mean={correct_mean:.4f}')ax.set_xlabel('Test Accuracy', fontsize=12)ax.set_ylabel('Count', fontsize=12)ax.set_title('准确率分布对比 (50次试验)', fontsize=13)ax.legend(fontsize=9)plt.tight_layout()plt.savefig('leakage_comparison.png', dpi=100, bbox_inches='tight')plt.show()print("泄露方法的准确率看起来更高，但这是虚假的——它\"偷看\"了测试集信息。")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="基础-pipeline-构建" class="level3">
+<h3 class="anchored" data-anchor-id="基础-pipeline-构建">4.3 基础 Pipeline 构建</h3>
+<p>最简单的 Pipeline：StandardScaler + LogisticRegression。</p>
+<div id="cell-13" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === Basic Pipeline: StandardScaler + LogisticRegression ===from sklearn.pipeline import Pipeline# Prepare data (numeric only, no missing values for simplicity)X_basic = df[['credit_score', 'hours_per_week']].valuesy_basic = df['approved'].valuesX_train_b, X_test_b, y_train_b, y_test_b = train_test_split(    X_basic, y_basic, test_size=0.3, random_state=42)# Build a Pipeline: list of (name, transformer/estimator) tuplespipe_basic = Pipeline([    ('scaler', StandardScaler()),           # Step 1: scale features    ('model', LogisticRegression(max_iter=1000, random_state=42))  # Step 2: classify])# fit() calls scaler.fit_transform() then model.fit()pipe_basic.fit(X_train_b, y_train_b)# predict() calls scaler.transform() then model.predict()y_pred_b = pipe_basic.predict(X_test_b)acc_b = accuracy_score(y_test_b, y_pred_b)print("=== Basic Pipeline ===")print(f"Pipeline steps: {[name for name, _ in pipe_basic.steps]}")print(f"Test accuracy: {acc_b:.4f}")print(f"\nAccess scaler params: mean={pipe_basic.named_steps['scaler'].mean_}")print(f"Access model params:  coef={pipe_basic.named_steps['model'].coef_}")print(f"\nThe Pipeline is ONE object — fit once, predict once, no manual step management.")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="columntransformer处理混合类型数据" class="level3">
+<h3 class="anchored" data-anchor-id="columntransformer处理混合类型数据">4.4 ColumnTransformer：处理混合类型数据</h3>
+<p>真实数据通常有数值列和类别列。<code>ColumnTransformer</code> 可以对不同列应用不同的预处理。</p>
+<div id="cell-15" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === ColumnTransformer: Different preprocessing for different column types ===from sklearn.compose import ColumnTransformerfrom sklearn.preprocessing import OneHotEncoder, MinMaxScalerfrom sklearn.impute import SimpleImputer# Define column groupsnumeric_features = ['age', 'income', 'credit_score', 'hours_per_week']categorical_features = ['education', 'employment']# Numeric pipeline: impute missing → scalenumeric_transformer = Pipeline([    ('imputer', SimpleImputer(strategy='median')),  # fill NaN with median    ('scaler', StandardScaler())                     # standardize])# Categorical pipeline: impute missing → one-hot encodecategorical_transformer = Pipeline([    ('imputer', SimpleImputer(strategy='most_frequent')),  # fill NaN with mode    ('encoder', OneHotEncoder(handle_unknown='ignore', sparse_output=False))  # one-hot])# ColumnTransformer: apply different pipelines to different columnspreprocessor = ColumnTransformer(    transformers=[        ('num', numeric_transformer, numeric_features),        ('cat', categorical_transformer, categorical_features)    ])# Full pipeline: preprocessor → classifierpipe_full = Pipeline([    ('preprocessor', preprocessor),    ('classifier', LogisticRegression(max_iter=1000, random_state=42))])# Prepare dataX = df.drop('approved', axis=1)y = df['approved']X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)# Fit and evaluatepipe_full.fit(X_train, y_train)y_pred_full = pipe_full.predict(X_test)acc_full = accuracy_score(y_test, y_pred_full)print("=== ColumnTransformer + Pipeline ===")print(f"Numeric features:     {numeric_features}")print(f"Categorical features: {categorical_features}")print(f"\nPipeline structure:")print(pipe_full)print(f"\nTest accuracy: {acc_full:.4f}")# Show what the preprocessor producesX_transformed_sample = preprocessor.fit_transform(X_train)ohe_feature_names = pipe_full.named_steps['preprocessor'] \    .named_transformers_['cat'] \    .named_steps['encoder'] \    .get_feature_names_out(categorical_features)all_feature_names = list(numeric_features) + list(ohe_feature_names)print(f"\nTransformed feature names ({len(all_feature_names)} total):")print(all_feature_names)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="pipeline-gridsearchcv超参数搜索" class="level3">
+<h3 class="anchored" data-anchor-id="pipeline-gridsearchcv超参数搜索">4.5 Pipeline + GridSearchCV：超参数搜索</h3>
+<p>Pipeline 与 GridSearchCV 配合时，用 <code>步骤名__参数名</code> 语法指定超参数。</p>
+<div id="cell-17" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === Pipeline + GridSearchCV ===from sklearn.model_selection import GridSearchCV# Reuse the full pipeline from 4.4# Access parameters with double-underscore syntax: step__param# For nested pipelines: preprocessor__num__scaler__with_meanparam_grid = {    # Try different imputation strategies for numeric columns    'preprocessor__num__imputer__strategy': ['mean', 'median'],    # Try different regularization strengths for logistic regression    'classifier__C': [0.01, 0.1, 1.0, 10.0],    # Try different solvers    'classifier__solver': ['lbfgs', 'liblinear'],}grid_search = GridSearchCV(    pipe_full,    param_grid,    cv=5,    scoring='accuracy',    n_jobs=-1,    return_train_score=True)grid_search.fit(X_train, y_train)print("=== GridSearchCV + Pipeline ===")print(f"Best parameters: {grid_search.best_params_}")print(f"Best CV accuracy: {grid_search.best_score_:.4f}")print(f"Test accuracy:    {grid_search.score(X_test, y_test):.4f}")print(f"\nNote the parameter syntax: 'preprocessor__num__imputer__strategy'")print(f"  → pipeline step 'preprocessor'")print(f"    → ColumnTransformer sub-pipeline 'num'")print(f"      → step 'imputer'")print(f"        → parameter 'strategy'")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-18" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === Visualization: GridSearchCV Heatmap ===# Extract results into a DataFrameresults = pd.DataFrame(grid_search.cv_results_)# We'll make a heatmap of C vs solver (averaged over imputer strategy)# Pivot: rows=C, columns=solver, values=mean_test_score# First, extract the relevant paramsresults['C'] = results['param_classifier__C']results['solver'] = results['param_classifier__solver']results['imputer'] = results['param_preprocessor__num__imputer__strategy']fig, axes = plt.subplots(1, 2, figsize=(10, 6))# --- Left: Heatmap for each imputer strategy ---for idx, strategy in enumerate(['mean', 'median']):    ax = axes[idx]    subset = results[results['imputer'] == strategy]    pivot = subset.pivot_table(        index='C', columns='solver', values='mean_test_score'    )    sns.heatmap(pivot, annot=True, fmt='.4f', cmap='YlOrRd', ax=ax,                vmin=results['mean_test_score'].min(),                vmax=results['mean_test_score'].max(),                linewidths=0.5, linecolor='white')    ax.set_title(f'Imputer策略: {strategy}', fontsize=12)    ax.set_xlabel('Solver', fontsize=11)    ax.set_ylabel('C (regularization)', fontsize=11)plt.suptitle('GridSearchCV 超参数搜索结果热力图\n(颜色越深 = 准确率越高)', fontsize=14, y=1.02)plt.tight_layout()plt.savefig('gridsearch_heatmap.png', dpi=100, bbox_inches='tight')plt.show()# Print best combinationprint(f"最佳组合: {grid_search.best_params_}")print(f"最佳CV准确率: {grid_search.best_score_:.4f}")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="make_pipeline-简写" class="level3">
+<h3 class="anchored" data-anchor-id="make_pipeline-简写">4.6 make_pipeline 简写</h3>
+<p><code>make_pipeline</code> 自动根据类名生成步骤名，省去手动命名。</p>
+<div id="cell-20" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === make_pipeline: shorthand without manual naming ===from sklearn.pipeline import make_pipeline# make_pipeline auto-generates step names from class names (lowercased)pipe_short = make_pipeline(    StandardScaler(),    LogisticRegression(max_iter=1000, random_state=42))# Step names are auto-generatedprint("=== make_pipeline ===")print(f"Auto-generated step names: {[name for name, _ in pipe_short.steps]}")# Fit and evaluate on numeric-only datapipe_short.fit(X_train_b, y_train_b)acc_short = accuracy_score(y_test_b, pipe_short.predict(X_test_b))print(f"Test accuracy: {acc_short:.4f}")# For GridSearchCV, use the auto-generated namesprint(f"\nTo tune hyperparams with make_pipeline, use auto names:")print(f"  'standardscaler__with_mean': True/False")print(f"  'logisticregression__C': [0.1, 1.0, 10.0]")# Comparison: Pipeline vs make_pipelineprint(f"\n--- Pipeline vs make_pipeline ---")print(f"Pipeline([('scaler', StandardScaler()), ('model', LR())])")print(f"  → You choose names: 'scaler', 'model'")print(f"make_pipeline(StandardScaler(), LR())")print(f"  → Auto names: 'standardscaler', 'logisticregression'")print(f"\nUse Pipeline when you want readable names (especially for GridSearchCV).")print(f"Use make_pipeline for quick prototyping.")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="综合实战完整的真实世界流水线" class="level3">
+<h3 class="anchored" data-anchor-id="综合实战完整的真实世界流水线">4.7 综合实战：完整的真实世界流水线</h3>
+<p>这是本系列的 <strong>收官示例</strong>，将之前学过的所有概念整合到一个 Pipeline 中： - <code>SimpleImputer</code> 处理缺失值 - <code>StandardScaler</code> / <code>MinMaxScaler</code> 缩放数值特征 - <code>OneHotEncoder</code> 编码类别特征 - <code>LogisticRegression</code> / <code>DecisionTreeClassifier</code> 分类 - <code>cross_val_score</code> 交叉验证评估 - <code>GridSearchCV</code> 超参数调优</p>
+<div id="cell-22" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># === Capstone: Complete Real-World Pipeline ===# Combines ALL concepts from the learning series:#   SimpleImputer, StandardScaler, MinMaxScaler, OneHotEncoder,#   LogisticRegression, DecisionTreeClassifier,#   cross_val_score, GridSearchCV, Pipeline, ColumnTransformerfrom sklearn.tree import DecisionTreeClassifierfrom sklearn.model_selection import cross_val_scorefrom sklearn.metrics import classification_reportprint("=" * 60)print("  CAPSTONE: Complete ML Pipeline")print("=" * 60)# --- Step 1: Define preprocessing ---numeric_features = ['age', 'income', 'credit_score', 'hours_per_week']categorical_features = ['education', 'employment']# Numeric: impute with median → StandardScalernumeric_pipe = Pipeline([    ('imputer', SimpleImputer(strategy='median')),    ('scaler', StandardScaler())])# Categorical: impute with most_frequent → OneHotEncodercategorical_pipe = Pipeline([    ('imputer', SimpleImputer(strategy='most_frequent')),    ('encoder', OneHotEncoder(handle_unknown='ignore', sparse_output=False))])# Combine with ColumnTransformerpreprocessor = ColumnTransformer([    ('num', numeric_pipe, numeric_features),    ('cat', categorical_pipe, categorical_features)])# --- Step 2: Build full pipeline ---full_pipeline = Pipeline([    ('preprocessor', preprocessor),    ('classifier', LogisticRegression(max_iter=1000, random_state=42))])# --- Step 3: Cross-validation (Pipeline prevents leakage in each fold!) ---X = df.drop('approved', axis=1)y = df['approved']cv_scores = cross_val_score(full_pipeline, X, y, cv=5, scoring='accuracy')print(f"\n[1] Cross-validation (5-fold):")print(f"    Scores: {cv_scores}")print(f"    Mean:   {cv_scores.mean():.4f} (+/- {cv_scores.std():.4f})")# --- Step 4: GridSearchCV to find best configuration ---# Search across BOTH preprocessing and model hyperparametersparam_grid_capstone = [    {        # Option A: LogisticRegression with StandardScaler        'preprocessor__num__scaler': [StandardScaler()],        'classifier': [LogisticRegression(max_iter=1000, random_state=42)],        'classifier__C': [0.1, 1.0, 10.0],    },    {        # Option B: LogisticRegression with MinMaxScaler        'preprocessor__num__scaler': [MinMaxScaler()],        'classifier': [LogisticRegression(max_iter=1000, random_state=42)],        'classifier__C': [0.1, 1.0, 10.0],    },    {        # Option C: DecisionTree (scaling doesn't matter, but Pipeline handles it)        'preprocessor__num__scaler': [StandardScaler()],        'classifier': [DecisionTreeClassifier(random_state=42)],        'classifier__max_depth': [3, 5, 10, None],    },]X_train, X_test, y_train, y_test = train_test_split(    X, y, test_size=0.3, random_state=42)grid_capstone = GridSearchCV(    full_pipeline, param_grid_capstone,    cv=5, scoring='accuracy', n_jobs=-1, return_train_score=True)grid_capstone.fit(X_train, y_train)print(f"\n[2] GridSearchCV results:")print(f"    Best params: {grid_capstone.best_params_}")print(f"    Best CV accuracy: {grid_capstone.best_score_:.4f}")# --- Step 5: Evaluate on held-out test set ---y_pred_cap = grid_capstone.predict(X_test)test_acc = accuracy_score(y_test, y_pred_cap)print(f"\n[3] Test set evaluation:")print(f"    Test accuracy: {test_acc:.4f}")print(f"\n{classification_report(y_test, y_pred_cap, target_names=['Rejected', 'Approved'])}")# --- Step 6: Visualize top configurations ---res_cap = pd.DataFrame(grid_capstone.cv_results_)res_cap = res_cap.sort_values('rank_test_score')fig, ax = plt.subplots(figsize=(10, 6))# Build readable labels for each configurationlabels = []for _, row in res_cap.iterrows():    clf = str(row['param_classifier']).split('(')[0]    scaler = str(row['param_preprocessor__num__scaler']).split('(')[0]    if 'LogisticRegression' in clf:        detail = f"C={row.get('param_classifier__C', '?')}"    else:        detail = f"depth={row.get('param_classifier__max_depth', '?')}"    labels.append(f"{clf}\n{scaler}, {detail}")colors = ['#2ecc71' if r == 1 else '#3498db' for r in res_cap['rank_test_score']]bars = ax.barh(range(len(labels)), res_cap['mean_test_score'],                xerr=res_cap['std_test_score'], capsize=3,               color=colors, edgecolor='white', alpha=0.85)ax.set_yticks(range(len(labels)))ax.set_yticklabels(labels, fontsize=8)ax.set_xlabel('Mean CV Accuracy', fontsize=12)ax.set_title('GridSearchCV 所有配置的交叉验证准确率\n(绿色 = 最佳配置)', fontsize=13)ax.invert_yaxis()# Add value labelsfor i, (score, std) in enumerate(zip(res_cap['mean_test_score'], res_cap['std_test_score'])):    ax.text(score + std + 0.002, i, f'{score:.4f}', va='center', fontsize=9)plt.tight_layout()plt.savefig('capstone_results.png', dpi=100, bbox_inches='tight')plt.show()print("\n这个示例整合了本系列所有核心概念：")print("  SimpleImputer → StandardScaler/MinMaxScaler → OneHotEncoder")print("  → LogisticRegression/DecisionTree → cross_val_score → GridSearchCV")print("  全部封装在一个 Pipeline 中，自动防止数据泄露。")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="小结" class="level2">
+<h2 class="anchored" data-anchor-id="小结">5. 小结</h2>
+<ol type="1">
+<li><p><strong>Pipeline 是 sklearn 中最重要的工具之一</strong>，它将预处理和模型训练封装成一个对象，就像 C++ 的编译流水线或 CI/CD pipeline 一样，每个阶段变换数据并传递给下一阶段。</p></li>
+<li><p><strong>防止数据泄露是 Pipeline 的首要价值</strong>。手动管理预处理步骤极易在 <code>fit</code> 时意外使用测试集信息，Pipeline 通过在 <code>fit</code> 时逐步 <code>fit_transform</code>、在 <code>predict</code> 时只 <code>transform</code> 来自动避免这个问题。</p></li>
+<li><p><strong>ColumnTransformer + Pipeline 是处理混合类型数据的标准模式</strong>：数值列走填充+缩放，类别列走填充+编码，最后合并送入模型。</p></li>
+<li><p><strong>Pipeline 与 GridSearchCV 无缝配合</strong>，通过 <code>步骤名__参数名</code> 语法可以搜索流水线中任意步骤的超参数，且每个 fold 的预处理都是独立 fit 的，保证评估结果的可靠性。</p></li>
+<li><p><strong>作为本系列的收官</strong>，Pipeline 将之前学过的所有概念（缺失值处理、特征缩放、编码、模型选择、交叉验证、超参搜索）串联成一个完整的、可复现的机器学习工作流。</p></li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

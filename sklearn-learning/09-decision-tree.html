@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>09 — 决策树 (Decision Tree) – ML Learning Notebooks</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-d0ae9245876894da5ac7e18953ecc5cc.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ed7ce191019562c1139d886a8a5402a6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-7fe36c1697ce4864ddd5f485b1b184b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-ed7ce191019562c1139d886a8a5402a6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ML Learning Notebooks</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">首页</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-sklearn" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">sklearn</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-sklearn">    
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/01-simple-imputer.html">
+ <span class="dropdown-text">SimpleImputer — 缺失值填充</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/02-standard-scaler.html">
+ <span class="dropdown-text">StandardScaler — 标准化</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/03-minmax-scaler.html">
+ <span class="dropdown-text">MinMaxScaler — 归一化</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/04-onehot-encoder.html">
+ <span class="dropdown-text">OneHotEncoder — 独热编码</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/05-label-encoder.html">
+ <span class="dropdown-text">LabelEncoder — 标签编码</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/06-linear-regression.html">
+ <span class="dropdown-text">06 — 线性回归 (Linear Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/07-logistic-regression.html">
+ <span class="dropdown-text">07 — 逻辑回归 (Logistic Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/08-ridge-lasso.html">
+ <span class="dropdown-text">08 — 岭回归与 Lasso (Ridge &amp; Lasso Regression)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/09-decision-tree.html">
+ <span class="dropdown-text">09 — 决策树 (Decision Tree)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/10-knn.html">
+ <span class="dropdown-text">10 — K近邻 (K-Nearest Neighbors)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/11-naive-bayes.html">
+ <span class="dropdown-text">11 - 朴素贝叶斯 (Naive Bayes)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/12-kmeans.html">
+ <span class="dropdown-text">12 - K-Means 聚类 (K-Means Clustering)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/13-pca.html">
+ <span class="dropdown-text">13. PCA 降维 (Principal Component Analysis)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/14-train-test-split.html">
+ <span class="dropdown-text">14 - 训练/测试集划分 (Train/Test Split)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/15-cross-validation.html">
+ <span class="dropdown-text">15 - 交叉验证 (Cross-Validation)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/16-grid-search.html">
+ <span class="dropdown-text">16 - 网格搜索调参 (GridSearchCV)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/17-metrics.html">
+ <span class="dropdown-text">17 - 评估指标 (Accuracy / Precision / Recall / F1 / ROC-AUC)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/18-pipeline.html">
+ <span class="dropdown-text">18 - Pipeline 流水线（含 Data Leakage 讲解）</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../sklearn-learning/19-capstone-titanic.html">
+ <span class="dropdown-text">19 — Capstone: Titanic 生存预测 端到端项目</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-xgboost" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">XGBoost</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-xgboost">    
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/01-ensemble-bagging-vs-boosting.html">
+ <span class="dropdown-text">01 — 集成学习：Bagging vs Boosting (Ensemble Learning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/02-xgboost-core-principles.html">
+ <span class="dropdown-text">02 — XGBoost 核心原理 (Core Principles)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/03-xgboost-sklearn-api.html">
+ <span class="dropdown-text">03 — XGBoost sklearn 兼容 API (sklearn-compatible API)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/04-xgboost-native-dmatrix.html">
+ <span class="dropdown-text">04 — XGBoost 原生 API 与 DMatrix (Native API &amp; DMatrix)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/05-xgboost-hyperparameter-tuning.html">
+ <span class="dropdown-text">05 — XGBoost 超参数调优 (Hyperparameter Tuning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/06-xgboost-feature-importance.html">
+ <span class="dropdown-text">06 — XGBoost 特征重要性 (Feature Importance)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../xgboost-learning/07-capstone-imbalanced-binary.html">
+ <span class="dropdown-text">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lightgbm" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">LightGBM</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lightgbm">    
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/01-lightgbm-vs-xgboost-principles.html">
+ <span class="dropdown-text">01 — LightGBM vs XGBoost 核心原理 (Core Principles)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/02-lightgbm-api-and-params.html">
+ <span class="dropdown-text">02 — LightGBM sklearn API 与超参数 (API and Hyperparameters)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/03-lightgbm-categorical-features.html">
+ <span class="dropdown-text">03 — LightGBM 原生类别特征支持 (Categorical Features)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/04-lightgbm-hyperparameter-tuning.html">
+ <span class="dropdown-text">04 — LightGBM 超参数调优 (Hyperparameter Tuning)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/05-lightgbm-advanced-features.html">
+ <span class="dropdown-text">05 — LightGBM 进阶特性 (Advanced Features)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.html">
+ <span class="dropdown-text">06 — LightGBM vs XGBoost 综合对比 (Benchmark)</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../sklearn-learning/01-simple-imputer.html">scikit-learn</a></li><li class="breadcrumb-item"><a href="../sklearn-learning/09-decision-tree.html">09 — 决策树 (Decision Tree)</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">首页</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">scikit-learn</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/01-simple-imputer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SimpleImputer — 缺失值填充</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/02-standard-scaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">StandardScaler — 标准化</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/03-minmax-scaler.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MinMaxScaler — 归一化</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/04-onehot-encoder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">OneHotEncoder — 独热编码</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/05-label-encoder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">LabelEncoder — 标签编码</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/06-linear-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — 线性回归 (Linear Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/07-logistic-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">07 — 逻辑回归 (Logistic Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/08-ridge-lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">08 — 岭回归与 Lasso (Ridge &amp; Lasso Regression)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/09-decision-tree.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">09 — 决策树 (Decision Tree)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/10-knn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 — K近邻 (K-Nearest Neighbors)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/11-naive-bayes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11 - 朴素贝叶斯 (Naive Bayes)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/12-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12 - K-Means 聚类 (K-Means Clustering)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/13-pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. PCA 降维 (Principal Component Analysis)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/14-train-test-split.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14 - 训练/测试集划分 (Train/Test Split)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/15-cross-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15 - 交叉验证 (Cross-Validation)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/16-grid-search.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16 - 网格搜索调参 (GridSearchCV)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/17-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17 - 评估指标 (Accuracy / Precision / Recall / F1 / ROC-AUC)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/18-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18 - Pipeline 流水线（含 Data Leakage 讲解）</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../sklearn-learning/19-capstone-titanic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19 — Capstone: Titanic 生存预测 端到端项目</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">XGBoost</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/01-ensemble-bagging-vs-boosting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">01 — 集成学习：Bagging vs Boosting (Ensemble Learning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/02-xgboost-core-principles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">02 — XGBoost 核心原理 (Core Principles)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/03-xgboost-sklearn-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">03 — XGBoost sklearn 兼容 API (sklearn-compatible API)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/04-xgboost-native-dmatrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">04 — XGBoost 原生 API 与 DMatrix (Native API &amp; DMatrix)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/05-xgboost-hyperparameter-tuning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">05 — XGBoost 超参数调优 (Hyperparameter Tuning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/06-xgboost-feature-importance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — XGBoost 特征重要性 (Feature Importance)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../xgboost-learning/07-capstone-imbalanced-binary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">07 — Capstone: 不平衡二分类 (Porto Seguro 风格) 端到端项目</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">LightGBM</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/01-lightgbm-vs-xgboost-principles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">01 — LightGBM vs XGBoost 核心原理 (Core Principles)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/02-lightgbm-api-and-params.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">02 — LightGBM sklearn API 与超参数 (API and Hyperparameters)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/03-lightgbm-categorical-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">03 — LightGBM 原生类别特征支持 (Categorical Features)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/04-lightgbm-hyperparameter-tuning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">04 — LightGBM 超参数调优 (Hyperparameter Tuning)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/05-lightgbm-advanced-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">05 — LightGBM 进阶特性 (Advanced Features)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lightgbm-learning/06-lightgbm-vs-xgboost-benchmark.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">06 — LightGBM vs XGBoost 综合对比 (Benchmark)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#是什么what" id="toc-是什么what" class="nav-link active" data-scroll-target="#是什么what">1. 是什么（What）</a>
+  <ul class="collapse">
+  <li><a href="#c-类比" id="toc-c-类比" class="nav-link" data-scroll-target="#c-类比">C++ 类比</a></li>
+  </ul></li>
+  <li><a href="#解决什么问题why" id="toc-解决什么问题why" class="nav-link" data-scroll-target="#解决什么问题why">2. 解决什么问题（Why）</a></li>
+  <li><a href="#怎么解决的how-分裂准则如何衡量纯度决策树在每个节点选择能让子节点最纯的特征和阈值sklearn-提供三种分裂准则-gini-不纯度gini-impurity-默认gini-1---sump_k2其中-p_k-是第-k-类的比例--gini-0完全纯所有样本属于同一类--gini-0.5最不纯二分类时两类各占一半直觉随机抽一个样本再随机给它分类分错的概率-信息熵entropy与信息增益entropy--sump_k-log2p_k--entropy-0完全纯--entropy-1最不纯二分类时两类各占一半信息增益-分裂前的熵---分裂后子节点的加权平均熵选择信息增益最大的特征来分裂-log-losssklearn-1.1-新增criterionlog_loss-使用对数损失作为分裂准则数学上等价于-entropy但在某些场景下数值行为略有不同如果你熟悉逻辑回归的交叉熵损失这就是同一个东西-实践中如何选择-准则-特点-gini默认-计算快不需要对数运算大多数情况下效果与-entropy-相当-entropy-经典信息论指标对不纯度变化更敏感-log_loss-等价于-entropysklearn-1.1-可用-下面我们可视化-gini-和-entropy-随类别比例变化的曲线" id="toc-怎么解决的how-分裂准则如何衡量纯度决策树在每个节点选择能让子节点最纯的特征和阈值sklearn-提供三种分裂准则-gini-不纯度gini-impurity-默认gini-1---sump_k2其中-p_k-是第-k-类的比例--gini-0完全纯所有样本属于同一类--gini-0.5最不纯二分类时两类各占一半直觉随机抽一个样本再随机给它分类分错的概率-信息熵entropy与信息增益entropy--sump_k-log2p_k--entropy-0完全纯--entropy-1最不纯二分类时两类各占一半信息增益-分裂前的熵---分裂后子节点的加权平均熵选择信息增益最大的特征来分裂-log-losssklearn-1.1-新增criterionlog_loss-使用对数损失作为分裂准则数学上等价于-entropy但在某些场景下数值行为略有不同如果你熟悉逻辑回归的交叉熵损失这就是同一个东西-实践中如何选择-准则-特点-gini默认-计算快不需要对数运算大多数情况下效果与-entropy-相当-entropy-经典信息论指标对不纯度变化更敏感-log_loss-等价于-entropysklearn-1.1-可用-下面我们可视化-gini-和-entropy-随类别比例变化的曲线" class="nav-link" data-scroll-target="#怎么解决的how-分裂准则如何衡量纯度决策树在每个节点选择能让子节点最纯的特征和阈值sklearn-提供三种分裂准则-gini-不纯度gini-impurity-默认gini-1---sump_k2其中-p_k-是第-k-类的比例--gini-0完全纯所有样本属于同一类--gini-0.5最不纯二分类时两类各占一半直觉随机抽一个样本再随机给它分类分错的概率-信息熵entropy与信息增益entropy--sump_k-log2p_k--entropy-0完全纯--entropy-1最不纯二分类时两类各占一半信息增益-分裂前的熵---分裂后子节点的加权平均熵选择信息增益最大的特征来分裂-log-losssklearn-1.1-新增criterionlog_loss-使用对数损失作为分裂准则数学上等价于-entropy但在某些场景下数值行为略有不同如果你熟悉逻辑回归的交叉熵损失这就是同一个东西-实践中如何选择-准则-特点-gini默认-计算快不需要对数运算大多数情况下效果与-entropy-相当-entropy-经典信息论指标对不纯度变化更敏感-log_loss-等价于-entropysklearn-1.1-可用-下面我们可视化-gini-和-entropy-随类别比例变化的曲线">3. 怎么解决的（How）### 分裂准则：如何衡量”纯度”？决策树在每个节点选择能让子节点最”纯”的特征和阈值。sklearn 提供三种分裂准则：#### Gini 不纯度（Gini Impurity）— 默认Gini = 1 - sum(p_k^2)，其中 p_k 是第 k 类的比例。- Gini = 0：完全纯（所有样本属于同一类）- Gini = 0.5：最不纯（二分类时两类各占一半）直觉：随机抽一个样本，再随机给它分类，分错的概率。#### 信息熵（Entropy）与信息增益Entropy = -sum(p_k * log2(p_k))- Entropy = 0：完全纯- Entropy = 1：最不纯（二分类时两类各占一半）信息增益 = 分裂前的熵 - 分裂后子节点的加权平均熵。选择信息增益最大的特征来分裂。#### Log Loss（sklearn 1.1+ 新增）<code>criterion='log_loss'</code> 使用对数损失作为分裂准则，数学上等价于 entropy，但在某些场景下数值行为略有不同。如果你熟悉逻辑回归的交叉熵损失，这就是同一个东西。### 实践中如何选择？| 准则 | 特点 ||——|——|| <code>gini</code>（默认） | 计算快（不需要对数运算），大多数情况下效果与 entropy 相当 || <code>entropy</code> | 经典信息论指标，对不纯度变化更敏感 || <code>log_loss</code> | 等价于 entropy，sklearn 1.1+ 可用 |下面我们可视化 Gini 和 Entropy 随类别比例变化的曲线。</a></li>
+  <li><a href="#代码实战" id="toc-代码实战" class="nav-link" data-scroll-target="#代码实战">4. 代码实战</a></li>
+  <li><a href="#小结" id="toc-小结" class="nav-link" data-scroll-target="#小结">5. 小结</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../sklearn-learning/01-simple-imputer.html">scikit-learn</a></li><li class="breadcrumb-item"><a href="../sklearn-learning/09-decision-tree.html">09 — 决策树 (Decision Tree)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">09 — 决策树 (Decision Tree)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>从数据中自动学习 if-else 规则的算法——机器学习中最直观、最可解释的模型之一。</p>
+<div id="cell-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> font_manager, rcParams</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Load Chinese fonts explicitly for WSL / Linux environments.</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>font_paths <span class="op">=</span> [</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">'/mnt/c/Windows/Fonts/msyh.ttc'</span>,      <span class="co"># Microsoft YaHei</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">'/mnt/c/Windows/Fonts/msyhbd.ttc'</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">'/mnt/c/Windows/Fonts/simhei.ttf'</span>,    <span class="co"># SimHei</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">'/mnt/c/Windows/Fonts/simsun.ttc'</span>,    <span class="co"># SimSun</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> font_path <span class="kw">in</span> font_paths:</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> os.path.exists(font_path):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            font_manager.fontManager.addfont(font_path)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">Exception</span>:</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">pass</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>rcParams[<span class="st">'font.sans-serif'</span>] <span class="op">=</span> [<span class="st">'Microsoft YaHei'</span>, <span class="st">'SimHei'</span>, <span class="st">'SimSun'</span>, <span class="st">'DejaVu Sans'</span>]</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>rcParams[<span class="st">'axes.unicode_minus'</span>] <span class="op">=</span> <span class="va">False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="是什么what" class="level2">
+<h2 class="anchored" data-anchor-id="是什么what">1. 是什么（What）</h2>
+<p>决策树是一种<strong>树形结构</strong>的模型，通过一系列的条件判断（if-else）来做预测。每个内部节点是一个特征上的判断条件，每个叶子节点是一个预测结果。</p>
+<pre><code>            [花瓣长度 &lt;= 2.5?]
+            /              \
+         是                 否
+        /                    \
+    Setosa          [花瓣宽度 &lt;= 1.75?]
+                    /              \
+                 是                 否
+                /                    \
+          Versicolor            Virginica</code></pre>
+<section id="c-类比" class="level3">
+<h3 class="anchored" data-anchor-id="c-类比">C++ 类比</h3>
+<p>决策树本质上就是一棵<strong>二叉搜索树</strong>，或者说是一个自动生成的 if-else 决策流程：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 手写的决策逻辑</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>string classify_iris<span class="op">(</span><span class="dt">double</span> petal_length<span class="op">,</span> <span class="dt">double</span> petal_width<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>petal_length <span class="op">&lt;=</span> <span class="fl">2.5</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"setosa"</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>petal_width <span class="op">&lt;=</span> <span class="fl">1.75</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">"versicolor"</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">"virginica"</span><span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">// 决策树算法 = 自动从数据中学习这些 if-else 条件</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">// 关键问题：选哪个特征？用什么阈值？</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>决策树的核心问题是：<strong>在每个节点，选择哪个特征、用什么阈值来分裂，才能让子节点的数据尽可能”纯”？</strong></p>
+</section>
+</section>
+<section id="解决什么问题why" class="level2">
+<h2 class="anchored" data-anchor-id="解决什么问题why">2. 解决什么问题（Why）</h2>
+<p>决策树可以同时用于<strong>分类</strong>和<strong>回归</strong>，是最通用的模型之一。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>优势</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>可解释性强</td>
+<td>可以直接可视化为树形图，业务人员也能理解</td>
+</tr>
+<tr class="even">
+<td>无需特征缩放</td>
+<td>不像线性模型需要标准化</td>
+</tr>
+<tr class="odd">
+<td>能处理非线性</td>
+<td>决策边界可以是任意形状（阶梯状）</td>
+</tr>
+<tr class="even">
+<td>集成学习基石</td>
+<td>Random Forest、XGBoost、LightGBM 都以决策树为基础</td>
+</tr>
+</tbody>
+</table>
+<p>典型场景： - 信用评分（是否批准贷款） - 医疗诊断（根据症状判断疾病） - 故障排查（根据日志特征定位问题） - 代码审查决策（根据代码指标判断是否需要重构）</p>
+</section>
+<section id="怎么解决的how-分裂准则如何衡量纯度决策树在每个节点选择能让子节点最纯的特征和阈值sklearn-提供三种分裂准则-gini-不纯度gini-impurity-默认gini-1---sump_k2其中-p_k-是第-k-类的比例--gini-0完全纯所有样本属于同一类--gini-0.5最不纯二分类时两类各占一半直觉随机抽一个样本再随机给它分类分错的概率-信息熵entropy与信息增益entropy--sump_k-log2p_k--entropy-0完全纯--entropy-1最不纯二分类时两类各占一半信息增益-分裂前的熵---分裂后子节点的加权平均熵选择信息增益最大的特征来分裂-log-losssklearn-1.1-新增criterionlog_loss-使用对数损失作为分裂准则数学上等价于-entropy但在某些场景下数值行为略有不同如果你熟悉逻辑回归的交叉熵损失这就是同一个东西-实践中如何选择-准则-特点-gini默认-计算快不需要对数运算大多数情况下效果与-entropy-相当-entropy-经典信息论指标对不纯度变化更敏感-log_loss-等价于-entropysklearn-1.1-可用-下面我们可视化-gini-和-entropy-随类别比例变化的曲线" class="level2">
+<h2 class="anchored" data-anchor-id="怎么解决的how-分裂准则如何衡量纯度决策树在每个节点选择能让子节点最纯的特征和阈值sklearn-提供三种分裂准则-gini-不纯度gini-impurity-默认gini-1---sump_k2其中-p_k-是第-k-类的比例--gini-0完全纯所有样本属于同一类--gini-0.5最不纯二分类时两类各占一半直觉随机抽一个样本再随机给它分类分错的概率-信息熵entropy与信息增益entropy--sump_k-log2p_k--entropy-0完全纯--entropy-1最不纯二分类时两类各占一半信息增益-分裂前的熵---分裂后子节点的加权平均熵选择信息增益最大的特征来分裂-log-losssklearn-1.1-新增criterionlog_loss-使用对数损失作为分裂准则数学上等价于-entropy但在某些场景下数值行为略有不同如果你熟悉逻辑回归的交叉熵损失这就是同一个东西-实践中如何选择-准则-特点-gini默认-计算快不需要对数运算大多数情况下效果与-entropy-相当-entropy-经典信息论指标对不纯度变化更敏感-log_loss-等价于-entropysklearn-1.1-可用-下面我们可视化-gini-和-entropy-随类别比例变化的曲线">3. 怎么解决的（How）### 分裂准则：如何衡量”纯度”？决策树在每个节点选择能让子节点最”纯”的特征和阈值。sklearn 提供三种分裂准则：#### Gini 不纯度（Gini Impurity）— 默认Gini = 1 - sum(p_k^2)，其中 p_k 是第 k 类的比例。- Gini = 0：完全纯（所有样本属于同一类）- Gini = 0.5：最不纯（二分类时两类各占一半）直觉：随机抽一个样本，再随机给它分类，分错的概率。#### 信息熵（Entropy）与信息增益Entropy = -sum(p_k * log2(p_k))- Entropy = 0：完全纯- Entropy = 1：最不纯（二分类时两类各占一半）信息增益 = 分裂前的熵 - 分裂后子节点的加权平均熵。选择信息增益最大的特征来分裂。#### Log Loss（sklearn 1.1+ 新增）<code>criterion='log_loss'</code> 使用对数损失作为分裂准则，数学上等价于 entropy，但在某些场景下数值行为略有不同。如果你熟悉逻辑回归的交叉熵损失，这就是同一个东西。### 实践中如何选择？| 准则 | 特点 ||——|——|| <code>gini</code>（默认） | 计算快（不需要对数运算），大多数情况下效果与 entropy 相当 || <code>entropy</code> | 经典信息论指标，对不纯度变化更敏感 || <code>log_loss</code> | 等价于 entropy，sklearn 1.1+ 可用 |下面我们可视化 Gini 和 Entropy 随类别比例变化的曲线。</h2>
+<div id="cell-6" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize Gini impurity vs Entropy for binary classification</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> np.linspace(<span class="fl">0.001</span>, <span class="fl">0.999</span>, <span class="dv">200</span>)  <span class="co"># proportion of class 1</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>gini <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> p<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> (<span class="dv">1</span><span class="op">-</span>p)<span class="op">**</span><span class="dv">2</span>  <span class="co"># = 2*p*(1-p)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>entropy <span class="op">=</span> <span class="op">-</span>(p <span class="op">*</span> np.log2(p) <span class="op">+</span> (<span class="dv">1</span><span class="op">-</span>p) <span class="op">*</span> np.log2(<span class="dv">1</span><span class="op">-</span>p))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>misclass <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> np.maximum(p, <span class="dv">1</span><span class="op">-</span>p)  <span class="co"># misclassification error</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Left: Compare impurity measures</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(p, gini, <span class="st">'b-'</span>, linewidth<span class="op">=</span><span class="fl">2.5</span>, label<span class="op">=</span><span class="st">'Gini Impurity'</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(p, entropy, <span class="st">'r--'</span>, linewidth<span class="op">=</span><span class="fl">2.5</span>, label<span class="op">=</span><span class="st">'Entropy'</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(p, misclass, <span class="st">'g:'</span>, linewidth<span class="op">=</span><span class="fl">2.5</span>, label<span class="op">=</span><span class="st">'Misclassification Error'</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">'P(class = 1)'</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">'Impurity'</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'不纯度指标对比（二分类）'</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].axvline(x<span class="op">=</span><span class="fl">0.5</span>, color<span class="op">=</span><span class="st">'gray'</span>, linestyle<span class="op">=</span><span class="st">':'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Right: Illustrate a split decision</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> axes[<span class="dv">1</span>]</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Before split: 50 class-0, 50 class-1</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Split A: left=[40,10], right=[10,40] -&gt; good split</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Split B: left=[30,25], right=[20,25] -&gt; bad split</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> calc_gini(counts):</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="bu">sum</span>(counts)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> total <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    probs <span class="op">=</span> [c<span class="op">/</span>total <span class="cf">for</span> c <span class="kw">in</span> counts]</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span> <span class="op">-</span> <span class="bu">sum</span>(p<span class="op">**</span><span class="dv">2</span> <span class="cf">for</span> p <span class="kw">in</span> probs)</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>parent_gini <span class="op">=</span> calc_gini([<span class="dv">50</span>, <span class="dv">50</span>])</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Split A</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>left_a, right_a <span class="op">=</span> [<span class="dv">40</span>, <span class="dv">10</span>], [<span class="dv">10</span>, <span class="dv">40</span>]</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>gini_a <span class="op">=</span> (<span class="dv">50</span><span class="op">/</span><span class="dv">100</span>)<span class="op">*</span>calc_gini(left_a) <span class="op">+</span> (<span class="dv">50</span><span class="op">/</span><span class="dv">100</span>)<span class="op">*</span>calc_gini(right_a)</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Split B</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>left_b, right_b <span class="op">=</span> [<span class="dv">30</span>, <span class="dv">25</span>], [<span class="dv">20</span>, <span class="dv">25</span>]</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>gini_b <span class="op">=</span> (<span class="dv">55</span><span class="op">/</span><span class="dv">100</span>)<span class="op">*</span>calc_gini(left_b) <span class="op">+</span> (<span class="dv">45</span><span class="op">/</span><span class="dv">100</span>)<span class="op">*</span>calc_gini(right_b)</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [<span class="st">'Parent</span><span class="ch">\n</span><span class="st">(before split)'</span>, <span class="st">'Split A</span><span class="ch">\n</span><span class="st">(good)'</span>, <span class="st">'Split B</span><span class="ch">\n</span><span class="st">(bad)'</span>]</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> [parent_gini, gini_a, gini_b]</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> [<span class="st">'gray'</span>, <span class="st">'seagreen'</span>, <span class="st">'coral'</span>]</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>bars <span class="op">=</span> ax.bar(labels, values, color<span class="op">=</span>colors, edgecolor<span class="op">=</span><span class="st">'black'</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>, width<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> bar, val <span class="kw">in</span> <span class="bu">zip</span>(bars, values):</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>    ax.text(bar.get_x() <span class="op">+</span> bar.get_width()<span class="op">/</span><span class="dv">2</span>, bar.get_height() <span class="op">+</span> <span class="fl">0.01</span>,</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f'</span><span class="sc">{</span>val<span class="sc">:.3f}</span><span class="ss">'</span>, ha<span class="op">=</span><span class="st">'center'</span>, fontsize<span class="op">=</span><span class="dv">11</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Weighted Gini Impurity'</span>)</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'分裂质量对比'</span>)</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="fl">0.6</span>)</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Split A 的信息增益: </span><span class="sc">{</span>parent_gini <span class="op">-</span> gini_a<span class="sc">:.3f}</span><span class="ss">（好的分裂）"</span>)</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Split B 的信息增益: </span><span class="sc">{</span>parent_gini <span class="op">-</span> gini_b<span class="sc">:.3f}</span><span class="ss">（差的分裂）"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="代码实战" class="level2">
+<h2 class="anchored" data-anchor-id="代码实战">4. 代码实战</h2>
+<div id="cell-8" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier, plot_tree</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, classification_report</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 1: Load data (2 features for visualization) ---</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>iris <span class="op">=</span> load_iris()</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> iris.data[:, <span class="dv">2</span>:<span class="dv">4</span>]  <span class="co"># petal length, petal width</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> iris.target</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>feature_names <span class="op">=</span> [iris.feature_names[<span class="dv">2</span>], iris.feature_names[<span class="dv">3</span>]]</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>target_names <span class="op">=</span> iris.target_names</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Dataset shape: </span><span class="sc">{</span>X<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Features: </span><span class="sc">{</span>feature_names<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Classes: </span><span class="sc">{</span><span class="bu">list</span>(target_names)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 2: Split ---</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, random_state<span class="op">=</span><span class="dv">42</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 3: Train ---</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>tree_model <span class="op">=</span> DecisionTreeClassifier(</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    max_depth<span class="op">=</span><span class="dv">4</span>, criterion<span class="op">=</span><span class="st">'gini'</span>, random_state<span class="op">=</span><span class="dv">42</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>tree_model.fit(X_train, y_train)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 4: Predict ---</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>y_pred <span class="op">=</span> tree_model.predict(X_test)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 5: Evaluate ---</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">Accuracy: </span><span class="sc">{</span>accuracy_score(y_test, y_pred)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">Classification Report:"</span>)</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(classification_report(y_test, y_pred, target_names<span class="op">=</span>target_names))</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Tree depth: </span><span class="sc">{</span>tree_model<span class="sc">.</span>get_depth()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Number of leaves: </span><span class="sc">{</span>tree_model<span class="sc">.</span>get_n_leaves()<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-9" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Result Visualization ---</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Left: Tree structure</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> axes[<span class="dv">0</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>plot_tree(tree_model, feature_names<span class="op">=</span>feature_names, class_names<span class="op">=</span><span class="bu">list</span>(target_names),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>          filled<span class="op">=</span><span class="va">True</span>, rounded<span class="op">=</span><span class="va">True</span>, ax<span class="op">=</span>ax, fontsize<span class="op">=</span><span class="dv">7</span>, impurity<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'决策树结构'</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Right: Decision boundary</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> axes[<span class="dv">1</span>]</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>x_min, x_max <span class="op">=</span> X[:, <span class="dv">0</span>].<span class="bu">min</span>() <span class="op">-</span> <span class="fl">0.5</span>, X[:, <span class="dv">0</span>].<span class="bu">max</span>() <span class="op">+</span> <span class="fl">0.5</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>y_min, y_max <span class="op">=</span> X[:, <span class="dv">1</span>].<span class="bu">min</span>() <span class="op">-</span> <span class="fl">0.5</span>, X[:, <span class="dv">1</span>].<span class="bu">max</span>() <span class="op">+</span> <span class="fl">0.5</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>xx, yy <span class="op">=</span> np.meshgrid(</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    np.linspace(x_min, x_max, <span class="dv">300</span>),</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    np.linspace(y_min, y_max, <span class="dv">300</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> tree_model.predict(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>ax.contourf(xx, yy, Z, alpha<span class="op">=</span><span class="fl">0.3</span>, cmap<span class="op">=</span><span class="st">'viridis'</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>scatter <span class="op">=</span> ax.scatter(X[:, <span class="dv">0</span>], X[:, <span class="dv">1</span>], c<span class="op">=</span>y, cmap<span class="op">=</span><span class="st">'viridis'</span>,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>                     edgecolors<span class="op">=</span><span class="st">'k'</span>, s<span class="op">=</span><span class="dv">40</span>, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Petal length (cm)'</span>)</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Petal width (cm)'</span>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'决策边界（阶梯状）'</span>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Add legend</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.lines <span class="im">import</span> Line2D</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>legend_elements <span class="op">=</span> [</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    Line2D([<span class="dv">0</span>], [<span class="dv">0</span>], marker<span class="op">=</span><span class="st">'o'</span>, color<span class="op">=</span><span class="st">'w'</span>, markerfacecolor<span class="op">=</span>plt.cm.viridis(i<span class="op">/</span><span class="dv">2</span>),</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>           markersize<span class="op">=</span><span class="dv">8</span>, label<span class="op">=</span>name)</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, name <span class="kw">in</span> <span class="bu">enumerate</span>(target_names)</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>ax.legend(handles<span class="op">=</span>legend_elements, loc<span class="op">=</span><span class="st">'upper left'</span>)</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="小结" class="level2">
+<h2 class="anchored" data-anchor-id="小结">5. 小结</h2>
+<ol type="1">
+<li>决策树通过递归地选择最优特征和阈值来分裂数据，本质上是从数据中自动学习 if-else 规则，可解释性极强。</li>
+<li>Gini 不纯度和信息熵是两种常用的分裂准则，实践中差异不大，sklearn 默认使用 Gini（计算更快，不需要对数运算）。</li>
+<li>决策树的决策边界是”阶梯状”的（与坐标轴平行），这是因为每次分裂只在一个特征上做判断。</li>
+<li>单棵决策树容易过拟合（树太深），需要通过 max_depth、min_samples_split 等参数剪枝。但它是 Random Forest、XGBoost 等强大集成模型的基础构件。</li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
